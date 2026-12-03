@@ -276,3 +276,45 @@ skills list, to keep the model simple.
 | theme.palette | One of the palettes defined in the theme options |
 | theme.font | One of the fonts defined in the theme options |
 | Imported file | `.json` file, smaller than 1 MB, valid JSON, version 1, with all the main fields of the correct type |
+
+## 6. Data source
+
+### Where the data comes from
+- **Bundled JSON (read-only):** `src/data/samplePortfolio.json` contains an
+  example portfolio and `src/data/emptyPortfolio.json` contains the empty
+  structure. They are only used as a starting point and are never changed.
+- **localStorage (user data):** the whole portfolio is saved in the browser
+  under the key `spb-portfolio-v1` every time it changes. When the app
+  starts, it loads the saved portfolio if there is one.
+- **Export:** the portfolio is turned into formatted JSON and downloaded as a
+  file called `portfolio-<name>.json`.
+- **Import:** the selected file is read, parsed with `JSON.parse` and checked
+  against the validation rules from section 5. Only a correct file replaces
+  the current portfolio.
+- **Public API:** none. The brief allows at most one, and this project does
+  not need external data because all the content is written by the user.
+
+### Loading, empty, success and error states
+
+| State | When | What the user sees |
+|-------|------|--------------------|
+| Loading | While an imported file is being read and checked | A progress indicator; the import button is disabled |
+| Empty | A list (skills, education, projects or links) has no entries | In the editor: a message such as "No projects yet" with an "Add project" button. In the portfolio: the empty section is hidden |
+| Success | After export, import or reset | A short green message at the bottom of the screen that closes by itself |
+| Error | The imported file is not JSON, is too large or has the wrong structure | A red message that explains the problem; the current portfolio is not changed |
+| Error | The browser cannot save (localStorage full or not available) | A warning that changes cannot be saved and a suggestion to export a backup |
+
+### Saving status
+Saving happens automatically, so a success message after every change would
+be annoying. Instead, the editor shows a small text: "All changes saved". If
+saving fails, it changes to "Changes could not be saved".
+
+### Replacing existing data
+If the user already has a saved portfolio and chooses "Start with sample
+data", "Start blank", "Reset" or imports a file, the app first asks for
+confirmation: "Your current portfolio will be replaced. Continue?"
+
+### Note about loading
+Reading from localStorage and reading a small JSON file are almost
+instant, so the loading state is mainly used during import.
+

@@ -318,3 +318,46 @@ confirmation: "Your current portfolio will be replaced. Continue?"
 Reading from localStorage and reading a small JSON file are almost
 instant, so the loading state is mainly used during import.
 
+## 7. Interface plan
+
+### Wireframes
+Early sketches made in draw.io before implementation.
+
+![Home page](wireframes/home.png)
+![Editor on desktop](wireframes/editor-desktop.png)
+![Editor on mobile](wireframes/editor-mobile.png)
+![Project dialog](wireframes/project-dialog.png)
+![Portfolio preview](wireframes/preview.png)
+![Import and export page](wireframes/data-page.png)
+
+### Responsive layout decisions
+- From 900 px (the Material UI `md` breakpoint) the editor has two columns:
+  forms on the left and the live preview on the right.
+- Below 900 px the editor has one column and an "Edit / Preview" switch.
+- On small screens the editor tabs scroll horizontally and the navigation
+  links move into a menu button.
+- Project cards in the portfolio: 1 per row on phones, 2 on tablets and 3 on
+  large screens (Material UI `Grid`).
+
+### Planned Material UI components
+`ThemeProvider`, `CssBaseline`, `AppBar`, `Toolbar`, `Menu`, `Container`,
+`Grid`, `Stack`, `Card`, `Tabs`, `Tab`, `TextField`, `Select`, `MenuItem`,
+`Chip`, `Button`, `IconButton`, `ToggleButtonGroup`, `Dialog`, `Snackbar`,
+`Alert`, `CircularProgress`, `Avatar`, `Typography`, `Link`, `Divider`.
+
+### Theme options
+Four colour palettes. White text on each main colour has a contrast of at
+least 4.5:1.
+
+| Palette | Main colour |
+|---------|-------------|
+| Indigo  | #3949AB |
+| Teal    | #00796B |
+| Crimson | #C62828 |
+| Purple  | #6A1B9A |
+
+Three typography options, installed as `@fontsource` packages so they work
+without loading fonts from an external website:
+- Modern: Roboto
+- Classic: Merriweather
+- Rounded: Nunito

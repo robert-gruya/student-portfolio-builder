@@ -404,9 +404,64 @@ without loading fonts from an external website:
   connected to the field, so screen readers read them.
 - The Save button in a dialog does not close the dialog while there are
   errors; the focus moves to the first field with an error.
-- Success and error messages after import, export and reset use Material UI
-  `Alert`, which screen readers announce.
+- Success and error messages after import, export and reset use Material UI `Alert`, which screen readers announce.
 
 ### Other
-- The page language is set with `lang="en"` and every route has a
-  meaningful page title.
+- The page language is set with `lang="en"` and every route has a meaningful page title.
+
+## 9. Testing plan
+
+The app will be tested manually in the browser. The Result column is
+empty now and will be completed at the end of development.
+
+### Important user journeys
+
+| # | Journey | Expected result | Result |
+|---|---------|-----------------|--------|
+| J1 | Home → Start with sample data → Editor → change the name | The live preview shows the new name while typing | |
+| J2 | Home → Start blank → add one skill, one education entry, one project and one link | Every entry appears in the preview after Save | |
+| J3 | Edit a project in the dialog → Cancel | The project is not changed | |
+| J4 | Delete a project → confirm | The project disappears from the list and the preview | |
+| J5 | Appearance → choose another colour and font | The editor and the preview change immediately | |
+| J6 | Refresh the page | All data and theme choices are still there | |
+| J7 | Import & Export → Download JSON → import the same file in a private window | The same portfolio appears | |
+| J8 | Reset the portfolio → confirm | The portfolio is replaced and a success message appears | |
+| J9 | Open the Preview page | The full portfolio is shown; empty sections are hidden | |
+
+### Edge cases
+
+| # | Case | Expected result | Result |
+|---|------|-----------------|--------|
+| E1 | Save the profile with an empty name | Error: the name is required | |
+| E2 | Email without "@" | Error: invalid email address | |
+| E3 | Link or photo URL without `http://` or `https://` | Error: the URL must start with http:// or https:// | |
+| E4 | End year before start year | Error under the end year field | |
+| E5 | Add a skill that already exists ("react" when "React" exists) | Error: the skill already exists | |
+| E6 | Very long texts (over the maximum length) | Error with the maximum number of characters | |
+| E7 | Photo link that does not load | The initials are shown instead | |
+| E8 | Import a file that is not JSON (e.g. a .txt or an image) | Error message; the portfolio is not changed | |
+| E9 | Import broken JSON (missing bracket) | Error message; the portfolio is not changed | |
+| E10 | Import JSON with the wrong structure or version | Error message; the portfolio is not changed | |
+| E11 | Import a file larger than 1 MB | Error message about the size | |
+| E12 | localStorage cleared from the browser | The app starts with the home page options, without errors | |
+| E13 | Unknown URL, e.g. `/abc` | The not-found page with links back | |
+| E14 | Empty lists | "No … yet" message with an Add button in the editor | |
+
+### Accessibility and responsive checks
+
+| # | Check | Expected result | Result |
+|---|-------|-----------------|--------|
+| A1 | Complete J2 and J7 using only the keyboard | Everything works; the focus is always visible | |
+| A2 | Open and close a dialog with the keyboard | Focus stays inside; Esc closes it; focus returns to the button | |
+| A3 | Screen width 375 px (phone) | One column, Edit / Preview switch, menu button | |
+| A4 | Screen width 1440 px (desktop) | Two columns in the editor | |
+| A5 | Lighthouse accessibility report in Chrome | No serious problems | |
+
+### Logic that must be checked
+- Every reducer action returns a new object and does not change the old
+  state.
+- The validation functions return the right error for each rule in section 5.
+- The import check accepts a correct file and rejects wrong files with the
+  right message.
+- `npm run build` finishes without errors and the browser console shows no
+  errors.

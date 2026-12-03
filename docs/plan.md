@@ -83,3 +83,109 @@ The main tasks a user should be able to complete from start to finish:
 If the user imports a wrong file (not JSON, or JSON with the wrong
 structure), the app shows a clear error message and the current portfolio
 is not changed.
+
+## 4. Application structure
+
+### Routes
+
+| Path       | Page           | Responsibility |
+|------------|----------------|----------------|
+| `/`        | HomePage       | Explains the app. The user starts with sample data, starts with an empty portfolio or continues editing. |
+| `/editor`  | EditorPage     | All the forms (profile, skills, education, projects, links, appearance) and the live preview next to them. |
+| `/preview` | PreviewPage    | The full portfolio, read-only. |
+| `/data`    | DataPage       | Export the portfolio as JSON, import a JSON file and reset the portfolio. |
+| `*`        | NotFoundPage   | Shown for any wrong URL, with links back to Home and Editor. |
+
+There are four main routes plus the not-found page, so the app stays within
+the 3–5 routes required by the brief. Import and export have their own page
+to keep the editor simple. The colour and font options are inside the
+editor, so the user can see the change in the preview immediately.
+
+### Editor layout
+The editor uses tabs: Profile, Skills, Education, Projects, Links and
+Appearance. Only one section is visible at a time. Profile fields are edited
+directly in their tab and the preview updates while typing. Education
+entries, projects and links are added and edited in a dialog with Save and
+Cancel buttons, and the preview updates when the user saves. Skills are
+short, so they are added from a small field and shown as chips.
+
+### Reusable components
+
+| Component | Responsibility | Main props |
+|-----------|----------------|------------|
+| AppLayout | Page frame: header, navigation and main content | children |
+| AppHeader | App title and navigation links (a menu on small screens) | — |
+| TabPanel | Shows the content of one editor tab and connects it to its tab button | value, index, children |
+| ProfileForm | Fields for the profile; the preview updates while typing | profile, onChange |
+| SkillsEditor | Add skills with a small field and remove them as chips | skills, onAdd, onRemove |
+| EntryList | List of entries (education, projects or links) with Edit and Delete buttons | items, renderItem, onEdit, onDelete, emptyMessage |
+| FormDialog | Dialog with a title and Save / Cancel buttons, used for all entry forms | open, title, onClose, onSubmit, children |
+| EducationForm | Fields for one education entry | values, errors, onChange |
+| ProjectForm | Fields for one project | values, errors, onChange |
+| LinkForm | Fields for one link | values, errors, onChange |
+| ThemePicker | Choose the colour palette and the font | theme, onChange |
+| PortfolioPreview | The portfolio template. Used in the editor (live preview) and on the preview page | portfolio |
+| ProfileAvatar | Shows the photo from the link, or the initials if there is no photo | fullName, photoUrl |
+| ProjectCard | One project inside the portfolio | project |
+| EmptyState | Message and an optional button when a list is empty | message, actionLabel, onAction |
+| ConfirmDialog | Asks for confirmation before deleting, resetting or importing over existing data | open, title, message, onConfirm, onCancel |
+| FileImportButton | Button that opens the file picker for .json files | onFileSelected, disabled |
+
+PortfolioPreview is the most important reusable component: the same template
+is shown next to the editor and on the preview page. FormDialog is reused by
+the education, project and link forms, so all of them look and behave the
+same way.
+
+### Shared state
+
+The portfolio data is needed by the editor, the preview page, the import and
+export page and the Material UI theme (colours and font). Passing it through
+props on every level would be hard to follow, so it is kept in a
+**PortfolioContext** and managed with **useReducer**.
+
+Components do not change the portfolio directly. They dispatch actions and
+the reducer returns a new portfolio object:
+- `UPDATE_PROFILE`
+- `ADD_ITEM`, `UPDATE_ITEM`, `REMOVE_ITEM` (for skills, education, projects
+  and links)
+- `SET_THEME`
+- `IMPORT_PORTFOLIO`
+- `RESET_PORTFOLIO` (to sample data or to an empty portfolio)
+
+Every action returns a new object (using spread syntax, `map` and `filter`).
+The old state is never changed.
+
+Local state stays inside a component when only that component needs it, for
+example the selected editor tab or the values typed in a dialog before the
+user presses Save.
+
+### Custom Hooks
+- `useLocalStorage(key, initialValue)` reads the saved value when the app
+  starts, saves it again every time it changes and handles errors (for
+  example when localStorage is full or not available). It is generic and
+  can be reused.
+- `usePortfolio()` returns the data and the dispatch function from the
+  context. It shows a clear error if it is used outside the provider.
+
+### Folder structure
+
+```
+src/
+  components/   reusable interface elements (AppHeader, EntryList, FormDialog...)
+  pages/        route-level screens (HomePage, EditorPage, PreviewPage, DataPage, NotFoundPage)
+  context/      PortfolioContext and the portfolio reducer
+  hooks/        useLocalStorage, usePortfolio
+  services/     export, import and checking of imported files
+  utils/        validation functions for the forms
+  data/         samplePortfolio.json, emptyPortfolio.json
+  theme/        colour palettes, fonts and the Material UI theme
+  App.jsx
+  main.jsx
+docs/
+  plan.md
+  screenshots/
+```
+
+Pages are kept separate from small reusable components, and the storage code
+is kept outside the components that only show the interface.
+

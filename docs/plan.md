@@ -465,3 +465,46 @@ empty now and will be completed at the end of development.
   right message.
 - `npm run build` finishes without errors and the browser console shows no
   errors.
+
+## 10. Task breakdown
+
+The deadline is Sunday, 6 December 2026, 23:59. The plan was written on
+Thursday, 3 December, so the development time is short: Friday and Saturday
+for the code and Sunday as a buffer.
+
+The order follows the dependencies between the parts of the app: the data
+layer comes first because every page uses it, and the preview template is
+built before the forms so I can see the result of each form immediately.
+
+| Stage | Work | Planned date |
+|-------|------|--------------|
+| 0 | Project plan (this document) and wireframes | Thu 3 Dec |
+| 1 | Setup: Vite project, Material UI, React Router, fonts, folder structure, remove the starter files | Fri 4 Dec |
+| 2 | Data layer: sample and empty JSON, reducer, PortfolioContext, useLocalStorage, usePortfolio | Fri 4 Dec |
+| 3 | Routes and layout: AppLayout, AppHeader, page skeletons, not-found page | Fri 4 Dec |
+| 4 | Portfolio template: PortfolioPreview, ProfileAvatar, ProjectCard, Preview page | Fri 4 Dec |
+| 5 | Editor: tabs, profile form, skills, links, education and projects with dialogs and validation | Fri 4 – Sat 5 Dec |
+| 6 | Theme options: colour palettes, fonts, ThemePicker | Sat 5 Dec |
+| 7 | Import and export page with loading, success and error states | Sat 5 Dec |
+| 8 | Accessibility and responsive review (keyboard, screen sizes, Lighthouse) | Sat 5 Dec |
+| 9 | Testing with the checklist from section 9, bug fixes, README, screenshots, final repository check | Sat 5 – Sun 6 Dec |
+
+### If time runs out
+- Sunday, 6 December is kept free as a buffer for problems and the final
+  check. The project should be submitted before the evening.
+- The optional features (reordering entries, dark mode) are only started if
+  all nine stages are finished.
+- If a stage takes longer than planned, I simplify the visual details first,
+  not the required features (forms, validation, Context, live preview,
+  import and export).
+
+## 11. Changes during development
+
+Decisions that differ from the plan above will be added here, each with the
+date and a short reason. The original plan is not rewritten.
+
+## 12. Completion evidence
+
+To be completed at the end: desktop and mobile screenshots
+(`docs/screenshots/`) and a short comparison between this plan and the final
+application.

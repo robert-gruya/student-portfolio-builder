@@ -361,3 +361,52 @@ without loading fonts from an external website:
 - Modern: Roboto
 - Classic: Merriweather
 - Rounded: Nunito
+
+## 8. Accessibility plan
+
+### Keyboard use
+- Every action is a real button or link, so it can be reached with Tab and
+  used with Enter or Space.
+- The tab order follows the visual order of the page.
+- The element in focus always has a visible outline.
+- The editor tabs can be changed with the arrow keys (Material UI Tabs).
+- Dialogs keep the focus inside while they are open, close with Esc and
+  return the focus to the button that opened them.
+- The main user journey (edit, preview, export, import) can be completed
+  without a mouse.
+
+### Labels
+- Every form field has a visible label. Required fields are marked.
+- Icon-only buttons have an `aria-label`, for example
+  "Delete project Weather Dashboard" or "Edit education entry".
+- The file import button has a clear text: "Choose JSON file".
+
+### Headings
+- Each page has one `h1`, then `h2` for its sections, without skipping
+  levels.
+- In the portfolio the student's name is the `h1` and the sections (About,
+  Skills, Projects, Education) are `h2`.
+
+### Colour contrast
+- White text on each of the four theme colours has a contrast of at least
+  4.5:1 (checked with the WebAIM Contrast Checker).
+- Information is never shown only by colour. Errors always have a text
+  message, not only a red border.
+
+### Alternative text
+- The profile photo uses `alt="Photo of {fullName}"`.
+- When there is no photo, the initials avatar has the full name as its
+  accessible label.
+- Decorative icons are hidden from screen readers (`aria-hidden`).
+
+### Validation feedback
+- Error messages appear as text under the field (`helperText`) and are
+  connected to the field, so screen readers read them.
+- The Save button in a dialog does not close the dialog while there are
+  errors; the focus moves to the first field with an error.
+- Success and error messages after import, export and reset use Material UI
+  `Alert`, which screen readers announce.
+
+### Other
+- The page language is set with `lang="en"` and every route has a
+  meaningful page title.

@@ -28,3 +28,35 @@ connected to something I already did: my own portfolio from previous years.
 Now I can build the same idea in React, as a tool that creates portfolios
 for other students.
 
+## 2. Scope
+
+### Must-have features
+These features come from the project brief and must work in the final
+version:
+- Edit profile details (name, headline, short bio, email, location and an
+  optional photo link). If there is no photo, the portfolio shows the
+  student's initials instead.
+- Add, edit and delete skills, education entries, links and projects.
+- Live preview: the portfolio updates immediately while I edit.
+- A separate preview page that shows the full portfolio.
+- Choose from a limited set of colours and typography options.
+- Save the data automatically in localStorage.
+- Export the portfolio data as a JSON file and import it back.
+- A useful not-found page for wrong URLs.
+
+### Optional features (only if there is time)
+- Change the order of entries (move up / move down).
+- Dark mode.
+
+### Deliberately left out
+- Authentication, payments, chat and a custom backend (not allowed by
+  the brief).
+- More than one template or a full website generator. The brief asks for
+  one carefully designed template and a few theme choices.
+- A public API. All the content is written by the user, so the app does
+  not need external data.
+- Uploading images from the computer. Images would take too much space in
+  localStorage, so a photo link is used instead.
+- Making every screen configurable. I want to focus on the main user
+  journey: edit, preview, save.
+

@@ -189,3 +189,90 @@ docs/
 Pages are kept separate from small reusable components, and the storage code
 is kept outside the components that only show the interface.
 
+## 5. Data model
+
+### Main object: portfolio
+
+```json
+{
+  "version": 1,
+  "profile": {
+    "fullName": "Ana Popescu",
+    "headline": "Computer Science student",
+    "bio": "Third-year student interested in front-end development.",
+    "email": "ana.popescu@example.com",
+    "location": "Sibiu, Romania",
+    "photoUrl": ""
+  },
+  "skills": [
+    { "id": "s1", "name": "React", "level": "Intermediate" }
+  ],
+  "education": [
+    {
+      "id": "e1",
+      "institution": "Lucian Blaga University of Sibiu",
+      "field": "Computer Science",
+      "startYear": 2024,
+      "endYear": null,
+      "description": ""
+    }
+  ],
+  "projects": [
+    {
+      "id": "p1",
+      "title": "Weather Dashboard",
+      "description": "A responsive app that shows a 5-day forecast.",
+      "technologies": ["React", "Material UI"],
+      "liveUrl": "",
+      "repoUrl": "https://github.com/example/weather"
+    }
+  ],
+  "links": [
+    { "id": "l1", "label": "GitHub", "url": "https://github.com/example" }
+  ],
+  "theme": {
+    "palette": "indigo",
+    "font": "sans"
+  }
+}
+```
+
+### Notes
+- `id` is created automatically with `crypto.randomUUID()`. It is used as the
+  React `key` in lists and to know which entry is edited or deleted.
+- `version` describes the data format. It is checked when a JSON file is
+  imported.
+- `endYear` is empty (`null`) when the student is still studying there. The
+  portfolio then shows "Present", for example "2024 – Present".
+- `technologies` is a list of short texts written by the user.
+
+### Relationships
+One portfolio contains one profile, one theme and four lists: skills,
+education, projects and links. The entries in the lists do not depend on
+each other. Project technologies are free text and are not connected to the
+skills list, to keep the model simple.
+
+### Validation rules
+
+| Field | Rule |
+|-------|------|
+| profile.fullName | Required, 2–60 characters |
+| profile.headline | Optional, max 80 characters |
+| profile.bio | Optional, max 500 characters |
+| profile.email | Optional; if filled, it must be a valid email address |
+| profile.photoUrl and all other URLs | Optional; if filled, must start with `http://` or `https://` |
+| skills.name | Required, max 30 characters, no duplicates (case-insensitive) |
+| skills.level | Beginner, Intermediate or Advanced |
+| education.institution | Required, max 100 characters |
+| education.field | Required, max 100 characters |
+| education.startYear | Required, between 1990 and next year |
+| education.endYear | Optional; if filled, it must be the same as or after startYear |
+| education.description | Optional, max 300 characters |
+| projects.title | Required, max 60 characters |
+| projects.description | Required, max 300 characters |
+| projects.technologies | Optional, max 10 items |
+| links.label | Required, max 30 characters |
+| links.url | Required, must start with `http://` or `https://` |
+| theme.palette | One of the palettes defined in the theme options |
+| theme.font | One of the fonts defined in the theme options |
+| Imported file | `.json` file, smaller than 1 MB, valid JSON, version 1, with all the main fields of the correct type |

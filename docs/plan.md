@@ -60,3 +60,26 @@ version:
 - Making every screen configurable. I want to focus on the main user
   journey: edit, preview, save.
 
+## 3. User journey
+
+The main tasks a user should be able to complete from start to finish:
+
+1. The user opens the app and sees a home page that explains what the app
+   does.
+2. The user chooses to start with sample data (an example portfolio they
+   can change) or with an empty portfolio. If they already have saved data,
+   they can continue editing it.
+3. The user fills in the profile and sees the preview update while typing.
+4. The user adds skills, education entries, projects and links. If a field
+   is wrong or missing, a message explains what to fix.
+5. The user chooses the colours and the font of the portfolio.
+6. The user opens the preview page to see the full portfolio, also on a
+   phone-sized screen.
+7. The user exports the portfolio as a JSON file, as a backup.
+8. Later, on another computer or browser, the user imports the JSON file
+   and continues editing.
+
+### Edge case
+If the user imports a wrong file (not JSON, or JSON with the wrong
+structure), the app shows a clear error message and the current portfolio
+is not changed.

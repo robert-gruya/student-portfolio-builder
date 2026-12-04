@@ -518,6 +518,22 @@ date and a short reason. The original plan is not rewritten.
   `createAppTheme`) was created together with the portfolio template in
   stages 3–4 instead of stage 6, because the preview needs the theme colours
   to look correct. The ThemePicker in the editor stays in stage 6.
+  - **4 Dec 2026:** Added the `EntrySectionEditor` component. Education,
+  projects and links work in the same way (list, Add button, dialog,
+  validation, delete confirmation), so this logic is written once and reused
+  with a different form component for each section.
+- **4 Dec 2026:** Form values and data values are converted in
+  `utils/formValues.js` (for example years are text in the form and numbers
+  in the data, technologies are "React, CSS" in the form and a list in the
+  data).
+- **4 Dec 2026:** Profile errors are shown while typing, because the profile
+  has no Save button (it updates the live preview immediately).
+- **4 Dec 2026:** Skills are removed directly with the chip's delete button,
+  without a confirmation dialog, because they are short and quick to add
+  again.
+- **4 Dec 2026:** The theme picker (stage 6) was built together with the
+  editor, because it is one of the editor tabs.
+  
 
 ## 12. Completion evidence
 

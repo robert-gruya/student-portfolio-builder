@@ -503,6 +503,17 @@ built before the forms so I can see the result of each form immediately.
 Decisions that differ from the plan above will be added here, each with the
 date and a short reason. The original plan is not rewritten.
 
+- **4 Dec 2026:** The portfolio reducer was kept exactly as planned (same
+  actions and immutable updates), but the state is held by the
+  `useLocalStorage` Hook instead of the `useReducer` Hook. The reducer
+  function is called by a small `dispatch` function in `PortfolioProvider`.
+  This way the portfolio is saved at the moment it changes, and the app can
+  show "Changes could not be saved" without updating state inside an Effect,
+  which the React Hooks lint rules warn against.
+- **4 Dec 2026:** The context object is created in its own file
+  (`portfolioContext.js`) and the provider component is in
+  `PortfolioProvider.jsx`, so Vite's Fast Refresh keeps working.
+
 ## 12. Completion evidence
 
 To be completed at the end: desktop and mobile screenshots

@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "profile": {
+    "fullName": "",
+    "headline": "",
+    "bio": "",
+    "email": "",
+    "location": "",
+    "photoUrl": ""
+  },
+  "skills": [],
+  "education": [],
+  "projects": [],
+  "links": [],
+  "theme": {
+    "palette": "indigo",
+    "font": "sans"
+  }
+}

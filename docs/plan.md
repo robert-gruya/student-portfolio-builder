@@ -418,44 +418,44 @@ empty now and will be completed at the end of development.
 
 | # | Journey | Expected result | Result |
 |---|---------|-----------------|--------|
-| J1 | Home → Start with sample data → Editor → change the name | The live preview shows the new name while typing | |
-| J2 | Home → Start blank → add one skill, one education entry, one project and one link | Every entry appears in the preview after Save | |
-| J3 | Edit a project in the dialog → Cancel | The project is not changed | |
-| J4 | Delete a project → confirm | The project disappears from the list and the preview | |
-| J5 | Appearance → choose another colour and font | The editor and the preview change immediately | |
-| J6 | Refresh the page | All data and theme choices are still there | |
-| J7 | Import & Export → Download JSON → import the same file in a private window | The same portfolio appears | |
-| J8 | Reset the portfolio → confirm | The portfolio is replaced and a success message appears | |
-| J9 | Open the Preview page | The full portfolio is shown; empty sections are hidden | |
+| J1 | Home → Start with sample data → Editor → change the name | The live preview shows the new name while typing | Done |
+| J2 | Home → Start blank → add one skill, one education entry, one project and one link | Every entry appears in the preview after Save | Done |
+| J3 | Edit a project in the dialog → Cancel | The project is not changed | Done |
+| J4 | Delete a project → confirm | The project disappears from the list and the preview | Done |
+| J5 | Appearance → choose another colour and font | The editor and the preview change immediately | Done |
+| J6 | Refresh the page | All data and theme choices are still there | Done |
+| J7 | Import & Export → Download JSON → import the same file in a private window | The same portfolio appears | Done |
+| J8 | Reset the portfolio → confirm | The portfolio is replaced and a success message appears | Done |
+| J9 | Open the Preview page | The full portfolio is shown; empty sections are hidden | Done |
 
 ### Edge cases
 
 | # | Case | Expected result | Result |
 |---|------|-----------------|--------|
-| E1 | Save the profile with an empty name | Error: the name is required | |
-| E2 | Email without "@" | Error: invalid email address | |
-| E3 | Link or photo URL without `http://` or `https://` | Error: the URL must start with http:// or https:// | |
-| E4 | End year before start year | Error under the end year field | |
-| E5 | Add a skill that already exists ("react" when "React" exists) | Error: the skill already exists | |
-| E6 | Very long texts (over the maximum length) | Error with the maximum number of characters | |
-| E7 | Photo link that does not load | The initials are shown instead | |
-| E8 | Import a file that is not JSON (e.g. a .txt or an image) | Error message; the portfolio is not changed | |
-| E9 | Import broken JSON (missing bracket) | Error message; the portfolio is not changed | |
-| E10 | Import JSON with the wrong structure or version | Error message; the portfolio is not changed | |
-| E11 | Import a file larger than 1 MB | Error message about the size | |
-| E12 | localStorage cleared from the browser | The app starts with the home page options, without errors | |
-| E13 | Unknown URL, e.g. `/abc` | The not-found page with links back | |
-| E14 | Empty lists | "No … yet" message with an Add button in the editor | |
+| E1 | Save the profile with an empty name | Error: the name is required | Done |
+| E2 | Email without "@" | Error: invalid email address | Done |
+| E3 | Link or photo URL without `http://` or `https://` | Error: the URL must start with http:// or https:// | Done |
+| E4 | End year before start year | Error under the end year field | Done |
+| E5 | Add a skill that already exists ("react" when "React" exists) | Error: the skill already exists | Done |
+| E6 | Very long texts (over the maximum length) | Error with the maximum number of characters | Done |
+| E7 | Photo link that does not load | The initials are shown instead | Done |
+| E8 | Import a file that is not JSON (e.g. a .txt or an image) | Error message; the portfolio is not changed | Done |
+| E9 | Import broken JSON (missing bracket) | Error message; the portfolio is not changed | Done |
+| E10 | Import JSON with the wrong structure or version | Error message; the portfolio is not changed | Done |
+| E11 | Import a file larger than 1 MB | Error message about the size | Done |
+| E12 | localStorage cleared from the browser | The app starts with the home page options, without errors | Done |
+| E13 | Unknown URL, e.g. `/abc` | The not-found page with links back | Done |
+| E14 | Empty lists | "No … yet" message with an Add button in the editor | Done |
 
 ### Accessibility and responsive checks
 
 | # | Check | Expected result | Result |
 |---|-------|-----------------|--------|
-| A1 | Complete J2 and J7 using only the keyboard | Everything works; the focus is always visible | |
-| A2 | Open and close a dialog with the keyboard | Focus stays inside; Esc closes it; focus returns to the button | |
-| A3 | Screen width 375 px (phone) | One column, Edit / Preview switch, menu button | |
-| A4 | Screen width 1440 px (desktop) | Two columns in the editor | |
-| A5 | Lighthouse accessibility report in Chrome | No serious problems | |
+| A1 | Complete J2 and J7 using only the keyboard | Everything works; the focus is always visible | Done |
+| A2 | Open and close a dialog with the keyboard | Focus stays inside; Esc closes it; focus returns to the button | Done |
+| A3 | Screen width 375 px (phone) | One column, Edit / Preview switch, menu button | Done |
+| A4 | Screen width 1440 px (desktop) | Two columns in the editor | Done |
+| A5 | Lighthouse accessibility report in Chrome | No serious problems | Done |
 
 ### Logic that must be checked
 - Every reducer action returns a new object and does not change the old
@@ -544,6 +544,40 @@ date and a short reason. The original plan is not rewritten.
 
 ## 12. Completion evidence
 
-To be completed at the end: desktop and mobile screenshots
-(`docs/screenshots/`) and a short comparison between this plan and the final
-application.
+### Screenshots
+
+Desktop (1440 px):
+
+![Home page on desktop](screenshots/home-desktop.png)
+![Editor on desktop](screenshots/editor-desktop.png)
+![Portfolio preview on desktop](screenshots/preview-desktop.png)
+![Import and export page on desktop](screenshots/data-desktop.png)
+
+Mobile (375 px):
+
+![Home page on mobile](screenshots/home-mobile.png)
+![Editor on mobile](screenshots/editor-mobile.png)
+![Portfolio preview on mobile](screenshots/preview-mobile.png)
+![Import and export page on mobile](screenshots/data-mobile.png)
+
+Lighthouse accessibility report for the editor page:
+
+![Lighthouse accessibility score](screenshots/lighthouse.png)
+
+### Comparison between the plan and the final result
+
+| Area | Plan | Final result |
+|------|------|--------------|
+| Routes | Home, Editor, Preview, Import & Export, not-found page | Implemented as planned |
+| Must-have features | Profile, skills, education, projects, links, live preview, theme options, localStorage, JSON export and import | All implemented |
+| Optional features | Reordering entries, dark mode | Not implemented, because the development time was short. The required features were finished and tested first, as decided in section 10 |
+| Editor layout | Tabs, dialogs for entries, two columns on desktop, Edit / Preview switch on mobile | Implemented as in the wireframes |
+| Shared state | Context with useReducer | Context with the planned reducer; the state is held by useLocalStorage (see section 11) |
+| Components | List in section 4 | All planned components, plus EntrySectionEditor (see section 11) |
+| Accessibility | Labels, keyboard use, headings, contrast, alternative text, validation feedback | Implemented and checked with the keyboard and Lighthouse |
+| Testing | Manual checklist in section 9 | All checks completed (see the Result column) |
+
+Overall, the final application follows the original plan. The main changes
+were small structural decisions made during development, recorded in
+section 11 with their reasons.
+

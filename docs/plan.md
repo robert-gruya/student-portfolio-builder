@@ -533,7 +533,14 @@ date and a short reason. The original plan is not rewritten.
   again.
 - **4 Dec 2026:** The theme picker (stage 6) was built together with the
   editor, because it is one of the editor tabs.
-  
+  - **4 Dec 2026:** The imported file is checked before the confirmation
+  dialog, so the user is not asked to replace their portfolio with a file
+  that is wrong anyway.
+- **4 Dec 2026:** The same structure check used for imported files is also
+  used when the app starts, so broken data in localStorage does not crash the
+  app; it starts as if there were no portfolio.
+- **4 Dec 2026:** The Reset section offers two buttons (sample data or an
+  empty portfolio), both with a confirmation dialog.
 
 ## 12. Completion evidence
 

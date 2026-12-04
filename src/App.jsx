@@ -1,49 +1,44 @@
-import { Button, Container, Stack, Typography } from '@mui/material'
+import { useMemo } from 'react'
+import { BrowserRouter, Routes, Route } from 'react-router'
+import { CssBaseline } from '@mui/material'
+import { ThemeProvider } from '@mui/material/styles'
 import { PortfolioProvider } from './context/PortfolioProvider'
 import { usePortfolio } from './hooks/usePortfolio'
-import samplePortfolio from './data/samplePortfolio.json'
-import emptyPortfolio from './data/emptyPortfolio.json'
+import { createAppTheme } from './theme/createAppTheme'
+import { AppLayout } from './components/AppLayout'
+import { HomePage } from './pages/HomePage'
+import { EditorPage } from './pages/EditorPage'
+import { PreviewPage } from './pages/PreviewPage'
+import { DataPage } from './pages/DataPage'
+import { NotFoundPage } from './pages/NotFoundPage'
 
-function DataTest() {
-  const { portfolio, dispatch, saveError } = usePortfolio()
+function ThemedApp() {
+  const { portfolio } = usePortfolio()
+  const themeChoice = portfolio?.theme
+  const theme = useMemo(() => createAppTheme(themeChoice), [themeChoice])
 
   return (
-    <Container maxWidth="md" sx={{ py: 4 }}>
-      <Typography variant="h4" component="h1" gutterBottom>
-        Data layer test
-      </Typography>
-
-      <Stack direction="row" spacing={2} sx={{ mb: 2 }}>
-        <Button
-          variant="contained"
-          onClick={() => dispatch({ type: 'RESET_PORTFOLIO', payload: samplePortfolio })}
-        >
-          Start with sample
-        </Button>
-        <Button
-          variant="outlined"
-          onClick={() => dispatch({ type: 'RESET_PORTFOLIO', payload: emptyPortfolio })}
-        >
-          Start blank
-        </Button>
-        <Button
-          disabled={!portfolio}
-          onClick={() => dispatch({ type: 'UPDATE_PROFILE', payload: { fullName: 'Test Name' } })}
-        >
-          Change name
-        </Button>
-      </Stack>
-
-      <Typography>Save error: {saveError ? 'yes' : 'no'}</Typography>
-      <pre>{JSON.stringify(portfolio, null, 2)}</pre>
-    </Container>
+    <ThemeProvider theme={theme}>
+      <CssBaseline />
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<AppLayout />}>
+            <Route index element={<HomePage />} />
+            <Route path="editor" element={<EditorPage />} />
+            <Route path="preview" element={<PreviewPage />} />
+            <Route path="data" element={<DataPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </ThemeProvider>
   )
 }
 
 function App() {
   return (
     <PortfolioProvider>
-      <DataTest />
+      <ThemedApp />
     </PortfolioProvider>
   )
 }

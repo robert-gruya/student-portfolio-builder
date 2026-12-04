@@ -514,6 +514,11 @@ date and a short reason. The original plan is not rewritten.
   (`portfolioContext.js`) and the provider component is in
   `PortfolioProvider.jsx`, so Vite's Fast Refresh keeps working.
 
+- **4 Dec 2026:** The theme configuration (palettes, fonts and
+  `createAppTheme`) was created together with the portfolio template in
+  stages 3–4 instead of stage 6, because the preview needs the theme colours
+  to look correct. The ThemePicker in the editor stays in stage 6.
+
 ## 12. Completion evidence
 
 To be completed at the end: desktop and mobile screenshots

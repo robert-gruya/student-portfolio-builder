@@ -874,3 +874,148 @@ positions in **one transaction**. There is no unique constraint on
 `position`, because during the transaction two rows can briefly have the same
 position; the index on `(profile_id, position)` keeps sorting fast, and the
 transaction keeps the whole order consistent.
+
+## F3. API contract
+
+All endpoints are under `/api`. The client calls them with relative URLs;
+during development Vite forwards `/api` requests to Express
+(`http://localhost:3000`).
+
+### Response format
+- Success: `{ "data": ... }`
+- Paginated list: `{ "data": [...], "page": 1, "pageSize": 10, "total": 23 }`
+- Error: `{ "message": "...", "details": { "field": "problem" } }` —
+  `details` is only included for validation errors, so the form can show
+  each message under its field.
+
+### Common errors
+| Status | When |
+|--------|------|
+| 400 | Invalid path parameter (for example an id that is not a positive integer), invalid query parameter or invalid request body |
+| 404 | The row does not exist, there is no portfolio yet, or the API route does not exist |
+| 409 | A unique value already exists (a skill with the same name) |
+| 413 | The request body is larger than 1 MB (import) |
+| 500 | Unexpected server or database error; the message does not reveal internal details |
+
+### Whole portfolio
+| Method | Path | Input | Success | Errors |
+|--------|------|-------|---------|--------|
+| GET | `/api/health` | — | 200, `{ data: { status: "ok" } }` after checking the database connection | 500 |
+| GET | `/api/portfolio` | — | 200, the whole portfolio (profile, theme and the four lists in display order) | 404 if there is no portfolio yet |
+| POST | `/api/portfolio/reset` | `{ "mode": "sample" \| "empty" }` | 201, the new whole portfolio | 400 |
+| GET | `/api/portfolio/export` | — | 200, a JSON file (`portfolio-<name>.json`) in the Part 1 format, version 1, without database ids | 404 |
+| POST | `/api/portfolio/import` | a portfolio JSON object, version 1 | 200, the new whole portfolio | 400 (with details), 413 |
+
+### Profile and theme
+| Method | Path | Input | Success | Errors |
+|--------|------|-------|---------|--------|
+| PUT | `/api/portfolio/profile` | `fullName`, `headline`, `bio`, `email`, `location`, `photoUrl` | 200, the profile | 400, 404 |
+| PUT | `/api/portfolio/theme` | `palette`, `font` | 200, the theme | 400, 404 |
+
+### List sections
+`{section}` is one of `skills`, `education`, `projects`, `links`. All four
+sections have the same endpoints.
+
+| Method | Path | Input | Success | Errors |
+|--------|------|-------|---------|--------|
+| GET | `/api/portfolio/{section}` | projects only: query parameters below | 200, the list in display order (projects: paginated) | 400, 404 |
+| GET | `/api/portfolio/{section}/:id` | — | 200, one entry | 400, 404 |
+| POST | `/api/portfolio/{section}` | the fields of one entry | 201, the new entry (added at the end of the list), `Location` header | 400, 404, 409 |
+| PATCH | `/api/portfolio/{section}/:id` | one or more fields of the entry | 200, the updated entry | 400, 404, 409 |
+| DELETE | `/api/portfolio/{section}/:id` | — | 204, no body | 400, 404 |
+| PUT | `/api/portfolio/{section}/order` | `{ "ids": [3, 1, 2] }` — every id of the list exactly once | 200, the list in the new order | 400, 404 |
+
+Fields of one entry:
+- **skills:** `name`, `level`
+- **education:** `institution`, `field`, `startYear`, `endYear` (or `null`),
+  `description`
+- **projects:** `title`, `description`, `technologies` (list of texts),
+  `liveUrl`, `repoUrl`
+- **links:** `label`, `url`
+
+### Projects: search, filter, sort and pagination
+`GET /api/portfolio/projects` accepts these query parameters. Only these
+values are accepted; anything else returns 400.
+
+| Parameter | Values | Default |
+|-----------|--------|---------|
+| `search` | text up to 100 characters; matches title or description, ignoring case | none |
+| `technology` | text up to 30 characters; projects that use this technology | none |
+| `sort` | `position`, `title`, `newest` | `position` |
+| `page` | integer ≥ 1 | 1 |
+| `pageSize` | integer from 1 to 50 | 10 |
+
+### Examples
+
+Create a skill:
+
+```http
+POST /api/portfolio/skills
+Content-Type: application/json
+
+{ "name": "React", "level": "Intermediate" }
+```
+
+```json
+{
+  "data": { "id": 7, "name": "React", "level": "Intermediate", "position": 5 }
+}
+```
+
+Validation error (400):
+
+```json
+{
+  "message": "Validation failed",
+  "details": { "name": "Skill name is required" }
+}
+```
+
+Duplicate skill (409):
+
+```json
+{ "message": "A skill with this name already exists" }
+```
+
+Search projects:
+
+```http
+GET /api/portfolio/projects?search=weather&sort=title&page=1&pageSize=10
+```
+
+```json
+{
+  "data": [
+    {
+      "id": 2,
+      "title": "Weather Dashboard",
+      "description": "A responsive app that shows a five-day forecast.",
+      "technologies": ["React", "Material UI"],
+      "liveUrl": "",
+      "repoUrl": "https://github.com/example/weather-dashboard",
+      "position": 0
+    }
+  ],
+  "page": 1,
+  "pageSize": 10,
+  "total": 1
+}
+```
+
+### Transactions
+These actions change several rows and run in one transaction, so they either
+complete fully or change nothing:
+- `PUT /api/portfolio/{section}/order` — rewrites every position of the list.
+- `POST /api/portfolio/import` — deletes the current portfolio and creates
+  the imported one.
+- `POST /api/portfolio/reset` — deletes the current portfolio and creates the
+  sample or empty one.
+- `POST /api/portfolio/{section}` — reads the last position and inserts the
+  new entry after it.
+
+### Notes
+- After a delete, the remaining positions can have gaps (0, 1, 3). This does
+  not change the display order, and the next reorder rewrites them as
+  0, 1, 2.
+- The export format is the same as in Part 1 (version 1), so files exported
+  by the frontend-only version can still be imported.

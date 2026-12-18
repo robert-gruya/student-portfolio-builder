@@ -1174,3 +1174,155 @@ are not saved yet.
   Material UI `Alert`, so screen readers announce them.
 - The search field, the filter and the sort menu have visible labels; the
   pagination buttons have accessible names ("Go to page 2").
+
+  ## F7. Project structure and setup
+
+### Repository structure
+The repository becomes an npm workspace with two applications. The React app
+from Part 1 moves into `client/`.
+
+```
+student-portfolio-builder/
+  package.json          root workspace: one install, one dev command, tests, build
+  package-lock.json     one lock file for the whole workspace
+  compose.yaml          PostgreSQL 19 in Docker
+  docker/
+    init-test-db.sql    creates the separate test database
+  README.md
+  docs/
+    plan.md
+    wireframes/
+    screenshots/
+  client/               Vite + React application
+    package.json
+    vite.config.js      proxy for /api to the Express server
+    src/
+      api/              request layer (fetch functions)
+      components/
+      context/
+      hooks/
+      pages/
+      theme/
+      utils/
+  server/               Express API
+    package.json
+    .env.example
+    prisma.config.ts    Prisma CLI configuration
+    prisma/
+      schema.prisma
+      migrations/       committed migration folders
+      seed.ts           repeatable seed script
+      sample-portfolio.json
+    src/
+      app.ts            creates the Express app (used by the server and tests)
+      server.ts         starts the app and closes the database on shutdown
+      lib/prisma.ts     the only Prisma client
+      routes/           thin route handlers
+      validation/       Zod schemas and parameter parsers
+      services/         business rules and Prisma queries
+      middleware/       not-found and centralized error handlers
+      errors.ts         HttpError class
+    tests/              Vitest + Supertest API tests
+```
+
+### Responsibilities on the server
+- **Routes** read the request, call validation and a service, and send the
+  response. They contain no database code.
+- **Validation** turns path, query and body values into checked values or
+  throws a 400 error with details.
+- **Services** contain the business rules (duplicate skills, reordering,
+  import) and the Prisma queries, including transactions.
+- **Middleware** turns every error into the JSON format from section F3.
+- `app.ts` and `server.ts` are separate so the tests can send requests to the
+  app with Supertest without starting a real server.
+
+### Development databases
+The Docker container runs one PostgreSQL server with two databases:
+- `portfolio_dev` — used while developing; filled by the seed script.
+- `portfolio_test` — used only by the automated tests and emptied before
+  every test.
+
+The connection URLs are in `server/.env` and `server/.env.test`, which are
+not committed. `server/.env.example` shows the variable names with safe
+placeholder values.
+
+### Setup sequence (documented in the README)
+1. `docker compose up -d` — start PostgreSQL.
+2. `npm install` — install the root, client and server dependencies.
+3. Copy `server/.env.example` to `server/.env` (and `.env.test`) and check
+   `DATABASE_URL`.
+4. `npm run db:migrate` — apply the committed migrations with
+   `prisma migrate deploy`.
+5. `npm run db:seed` — create the sample portfolio and check that it appears.
+6. `npm run dev` — start the client and the server together (`concurrently`).
+
+The README also explains how to stop the services, reset the development
+data safely, run the tests and create a production build.
+
+### Commit messages
+Every commit message starts with the part of the project it changes:
+`client:`, `api:`, `db:`, `migration:`, `test:` or `docs:`, for example
+`api: Add skills CRUD routes`.
+
+## F8. Task and testing plan
+
+### Order of work
+The order follows the dependencies: the database comes before the API, the
+API before the tests that use it, and the client is connected last, when the
+endpoints it needs exist.
+
+| Stage | Work |
+|-------|------|
+| 1 | Move the React app into `client/`, create the root workspace, `compose.yaml` and a minimal Express server with `/api/health` |
+| 2 | Prisma setup, schema, first migration (with the check constraints), seed script |
+| 3 | API core: app/server split, HttpError, error and not-found middleware, validation helpers, `GET /api/portfolio`, profile, theme, reset |
+| 4 | API sections: CRUD for skills, education, projects and links, reorder transaction, project search and pagination |
+| 5 | API import and export |
+| 6 | Backend tests on the test database |
+| 7 | Client: Vite proxy, request layer, PortfolioProvider loading from the API, Home and Preview states |
+| 8 | Client editor: profile Save / Discard, lists with move buttons, dialogs with server errors, theme saving |
+| 9 | Client: project search mode, Import & Export page through the API |
+| 10 | Review (accessibility, states, lint, build), README, screenshots, fresh clone check |
+
+If time runs short, dark mode stays out, and visual details are simplified
+before any required feature.
+
+### Automated backend tests (Vitest + Supertest)
+The tests run against `portfolio_test`. Before every test the tables are
+emptied and the needed data is created, so the tests do not depend on each
+other or on earlier runs.
+
+| # | Test | Expected result |
+|---|------|-----------------|
+| T1 | Project CRUD journey: create → read → update → delete → read again | 201, 200, 200, 204, then 404 |
+| T2 | Create a skill without a name; use the id `abc` | 400 with details; 400 "Invalid id" |
+| T3 | Read, update and delete a project with an id that does not exist | 404 |
+| T4 | Add a skill with a name that exists, also with different letter case | 409 |
+| T5 | Projects search and pagination: 12 projects, `page=2&pageSize=5`, then a search text | 5 results with `total` 12; only matching projects |
+| T6 | Reorder: a valid order; then an order with a missing id | New positions saved; 400 and the old order unchanged |
+| T7 | Import: an invalid file; then a valid file | 400 and the old portfolio unchanged; 200 and the portfolio replaced |
+| T8 | `GET /api/portfolio` with an empty database; an unknown `/api` route | 404; 404 "Route not found" |
+
+### Manual end-to-end checks
+The checks from Part 1 (section 9) are repeated with the full stack, plus:
+
+| # | Check | Expected result |
+|---|-------|-----------------|
+| M1 | Restart the server and the browser | The portfolio is still there (stored in PostgreSQL) |
+| M2 | Stop the server and use the app | "Cannot reach the server" with a Retry button; no crash |
+| M3 | Delete an entry in a second tab, then edit it in the first | "This entry no longer exists"; the list is reloaded |
+| M4 | Projects tab: search, filter, sort and change page | Correct results; no move buttons in search mode |
+| M5 | Move entries up and down, then reload | The new order is kept |
+| M6 | Profile: change fields, then Discard; change again, then Save | Discard restores the saved values; Save keeps the new ones |
+| M7 | Fresh clone on a clean folder, following the README | The app, the database, the seed and the tests work |
+
+## F9. Completion evidence
+
+To be completed at the end: desktop and mobile screenshots, the output of
+the test run, a screenshot of the tables in Prisma Studio, and a short
+comparison between Part 2 of this plan and the final application.
+
+## F10. Changes during development
+
+Decisions that differ from Part 2 of the plan will be recorded here with the
+date and the reason.

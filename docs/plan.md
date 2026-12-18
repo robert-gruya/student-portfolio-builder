@@ -581,3 +581,105 @@ Overall, the final application follows the original plan. The main changes
 were small structural decisions made during development, recorded in
 section 11 with their reasons.
 
+---
+
+# Part 2 — Full-stack extension
+
+> Added on 18 December 2026, before the full-stack implementation started.
+> Part 1 above is the original frontend plan and stays unchanged. The
+> full-stack version keeps the same topic (19, Student Portfolio Builder) and
+> moves the user's data and business rules into a local Express API backed by
+> PostgreSQL. Decisions that change during development will be appended at the
+> end of Part 2, with the date and the reason.
+
+## F1. Scope and user journey
+
+### What stays from Part 1
+- The same routes: Home, Editor, Preview, Import & Export and the not-found
+  page.
+- The same main user journey, editor tabs, dialogs, live preview, theme
+  options and accessibility decisions.
+- One carefully designed portfolio template.
+
+### What changes
+- The portfolio is stored in **PostgreSQL** and read and written through
+  **`/api`** requests. localStorage is no longer used for portfolio data.
+- React keeps only the state of forms that are not saved yet.
+- Validation is done in the browser for quick feedback **and** on the server,
+  where it is the final check.
+- Every list (skills, education, projects, links) has an **explicit display
+  order** that is saved in the database. Reordering was optional in Part 1;
+  it is now required by the full-stack brief.
+
+### Must-have features
+- One local, single-user portfolio stored in PostgreSQL. No login.
+- Create, read, update and delete the profile, skills, education entries,
+  projects and links through `/api/portfolio/*`.
+- Theme preferences (colour and font) stored in the database.
+- Explicit display order for all lists, changed with **"Move up"** and
+  **"Move down"** buttons next to each entry. A new order is saved in one
+  database transaction.
+- Search, sorting and pagination for projects, both in the API and in the
+  editor.
+- One aggregate endpoint that returns the whole portfolio for the preview.
+- JSON export and import through the API. An imported file is fully
+  validated before anything is written, and it is applied in one
+  transaction.
+- Reset to the sample portfolio or to an empty portfolio.
+- Server validation of path parameters, query parameters and request bodies,
+  with consistent JSON errors (400, 404, 409, 500) from one error middleware.
+- Interface states: loading, empty, success, validation, conflict, not-found
+  and server-error.
+- Automated backend tests on a separate test database.
+- PostgreSQL started with Docker Compose, Prisma migrations, a repeatable seed
+  script and one command that starts the client and the server together.
+
+### Optional features (only after the main journey works)
+- Dark mode (already optional in Part 1).
+
+### Deliberately left out
+- **Several portfolios.** The app is for one student, so one portfolio is
+  enough. More portfolios would need a new list page and longer URLs, which
+  would go beyond the five routes and the main journey.
+- **Drag-and-drop reordering.** The brief lists it as optional polish, and
+  "Move up" / "Move down" buttons are simpler and work with the keyboard
+  without an extra library.
+- Authentication, roles, payments, real-time chat, cloud deployment,
+  microservices, more than one database and external APIs (not needed and
+  not allowed by the brief).
+- Uploading images (same reason as in Part 1; the photo stays a link).
+
+### Reordering
+- Each entry in a list has "Move up" and "Move down" icon buttons with
+  accessible labels, for example "Move Weather Dashboard up".
+- "Move up" is disabled for the first entry and "Move down" for the last one.
+- After a move, the whole new order of that list is sent to the API and saved
+  in one transaction, so the positions are never left half-updated.
+
+### Projects list: rearrange mode and search mode
+Moving an entry up or down does not make sense on a filtered or paginated
+list, so the Projects tab has two modes:
+- **Rearrange mode** (no search, sort "My order"): all projects in display
+  order, with the move buttons.
+- **Search mode** (a search text or another sort is chosen): filtered, sorted
+  and paginated results, without the move buttons, and a message explaining
+  how to return to rearrange mode.
+
+### Main user journey
+1. The user opens the app. The Home page loads the portfolio from the API
+   (loading state) and offers to continue editing, start with the sample
+   portfolio or start with an empty one.
+2. In the Editor, the user changes the profile; each change is saved through
+   the API and the preview updates.
+3. The user adds, edits, deletes and reorders skills, education entries,
+   projects and links. Invalid data shows validation messages from the
+   browser and, if needed, from the server.
+4. The user searches and sorts projects and moves between pages of results.
+5. The user chooses a colour and a font; the choice is saved in the
+   database.
+6. The user opens the Preview page, which loads the whole portfolio from one
+   endpoint.
+7. The user exports the portfolio as JSON and can import it later. A wrong
+   file is rejected before any data is changed.
+8. After closing the browser or restarting the server, the portfolio is still
+   there, because it is stored in PostgreSQL.

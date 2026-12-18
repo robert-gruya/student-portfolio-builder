@@ -1019,3 +1019,76 @@ complete fully or change nothing:
   0, 1, 2.
 - The export format is the same as in Part 1 (version 1), so files exported
   by the frontend-only version can still be imported.
+
+  ## F4. Validation
+
+Validation happens in several layers. The browser gives quick feedback, but
+the server is the authoritative check, because a request can be sent without
+the React app (for example with curl).
+
+| Layer | Where | What is checked |
+|-------|-------|-----------------|
+| 1. Browser | `client/src/utils/validation.js` (from Part 1) | All form rules from Part 1, section 5, before a request is sent; the focus moves to the first field with an error |
+| 2. Path parameters | Express, before any database call | `:id` must be a positive integer; `{section}` must be one of the four lists |
+| 3. Query parameters | Express, before any database call | Projects list: only the values from section F3 (`search`, `technology`, `sort`, `page`, `pageSize`) |
+| 4. Request body | Express, with **Zod** schemas | Types, required fields, lengths, email and URL formats, year ranges, enum values; unknown fields are ignored |
+| 5. Business rules | Server services | Skill names unique per profile without case differences; the reorder list contains every id of the section exactly once; the portfolio exists |
+| 6. Database | PostgreSQL | Primary and foreign keys, unique constraints, enums, varchar lengths and check constraints from section F2 |
+
+### Rules
+The field rules are the same as in Part 1, section 5 (for example full name
+2–60 characters, URLs starting with `http://` or `https://`, end year empty
+or not before the start year, at most 10 technologies per project). Strings
+are trimmed before they are checked and saved.
+
+### Validation response
+A failed body or query check returns **400** with the problem of every field
+in `details`, using the same field names as the form:
+
+`{ "message": "Validation failed", "details": { "url": "The URL must start with http:// or https://" } }`
+
+The client shows each message under its field, in the same way as its own
+validation messages.
+
+### Import validation
+An imported portfolio is validated completely **before** any write:
+1. The client checks the file extension and size (at most 1 MB) and that it
+   is valid JSON, to give quick feedback.
+2. The server limits the request body to 1 MB (larger requests return 413).
+3. A Zod schema checks the whole file: `version` must be 1, every section
+   must exist and every entry must follow the field rules. Error details
+   show the exact place, for example `skills.2.level`.
+4. The server also rejects duplicate skill names inside the file.
+5. Only a fully valid file is written, in one transaction.
+
+Files exported by the Part 1 version contain text ids such as
+`"sample-skill-1"`; these ids are ignored, because the database creates new
+ones.
+
+## F5. Failure cases
+
+All errors go through one centralized error middleware in Express, which
+turns them into the JSON format from section F3. Unexpected errors are
+logged on the server; the response does not show internal details.
+
+| Case | Status | Message (example) | What the user sees |
+|------|--------|-------------------|--------------------|
+| No portfolio yet | 404 on `GET /api/portfolio` | "No portfolio yet" | Not shown as an error: the Home page offers "Start with sample data" and "Start blank" |
+| Invalid form data | 400 | "Validation failed" + details | Messages under the fields; the dialog stays open |
+| Invalid id, section or query parameter | 400 | "Invalid id" | An error alert (this should not happen through the interface) |
+| Request body is not valid JSON | 400 | "The request body is not valid JSON" | An error alert |
+| Entry does not exist (for example deleted in another tab) | 404 | "Skill not found" | An alert "This entry no longer exists"; the list is reloaded |
+| Unknown API route | 404 | "Route not found" | Not reachable through the interface |
+| Duplicate skill | 409 | "A skill with this name already exists" | The message under the skill field |
+| Reorder list does not match the section | 400 | "The order must contain every entry exactly once" | An alert; the list is reloaded from the server |
+| Imported file is invalid | 400 | "The file is not a valid portfolio" + details | A red alert listing the problems; the current portfolio is not changed |
+| Imported file is too large | 413 | "The file is larger than 1 MB" | A red alert; nothing is changed |
+| A write inside a transaction fails | 400, 409 or 500 | depends on the cause | The whole transaction is rolled back, so the data stays as before |
+| Database not available or unexpected error | 500 | "Internal server error" | "Something went wrong on the server. Please try again." with a Retry button; the data already on screen stays visible |
+| Server not running (network error) | — | — | "Cannot reach the server. Check that it is running." with a Retry button |
+
+### Database errors in the middleware
+- Prisma error `P2002` (unique constraint) → **409**
+- Prisma error `P2025` (row not found during update or delete) → **404**
+- A check constraint failure → **400**
+- Any other error → **500**

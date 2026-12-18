@@ -1092,3 +1092,85 @@ logged on the server; the response does not show internal details.
 - Prisma error `P2025` (row not found during update or delete) → **404**
 - A check constraint failure → **400**
 - Any other error → **500**
+
+## F6. Interface and accessibility
+
+The routes, layout, editor tabs, dialogs, portfolio template, theme options
+and accessibility decisions from Part 1 stay the same. This section lists
+what changes because the data now comes from the API.
+
+### Request layer
+All `fetch` calls are in `client/src/api/`, not inside components. One shared
+function sends JSON, reads the response and, when the status is not 2xx,
+throws an `ApiError` with the status code, the message and the field
+`details`. Network failures become an `ApiError` with the message "Cannot
+reach the server".
+
+### Shared state
+`PortfolioProvider` no longer uses localStorage. When the app starts it loads
+the whole portfolio from `GET /api/portfolio` and keeps a copy in React
+state, together with a loading status. After every successful save it
+replaces the changed part with the data returned by the server, so the screen
+always shows what is stored in the database. React keeps only the forms that
+are not saved yet.
+
+### Custom Hooks
+- `usePortfolio()` — reads the portfolio, its loading status and the save
+  functions from the context (kept from Part 1).
+- `useProjectSearch(filters)` — loads one page of project search results.
+  It waits until the user stops typing (debounce, as in the course example)
+  and cancels an older request with `AbortController` when the filters
+  change.
+- `useLocalStorage` is removed, because portfolio data is no longer stored
+  in the browser.
+
+### Changes per screen
+- **Home:** shows a loading indicator while the portfolio loads. If there is
+  no portfolio (404), it offers "Start with sample data" and "Start blank".
+  If the server cannot be reached, it shows an error with a Retry button.
+- **Profile tab:** the form keeps a draft. The live preview shows the draft
+  while typing. A message "You have unsaved changes" appears with **Save**
+  and **Discard** buttons. Save sends one `PUT` request; server errors appear
+  under the fields.
+- **Skills tab:** skills are shown as a list (name, level, move up, move
+  down, delete) instead of chips, because the move buttons need space. The
+  preview still shows them as chips.
+- **Education, Projects and Links tabs:** each entry gets "Move up" and
+  "Move down" buttons. Saving in a dialog sends `POST` or `PATCH`; while the
+  request is pending the Save button shows "Saving…" and is disabled. Server
+  validation errors appear under the fields and the dialog stays open.
+- **Projects tab:** a search field, a technology filter, a sort menu and
+  pagination. With no search and the sort "My order", the tab is in
+  rearrange mode; otherwise it shows paginated search results without move
+  buttons and the message "Clear the search and choose 'My order' to
+  rearrange your projects".
+- **Appearance tab:** a click on a colour or font saves it immediately with
+  one `PUT` request.
+- **Preview page:** loads the whole portfolio (loading state) and shows it
+  with the same template.
+- **Import & Export page:** export downloads the file from the API; import
+  sends the file to the API after the client checks; reset calls the reset
+  endpoint. Each action shows a loading state and a success or error message.
+
+### Interface states
+
+| State | Where | What the user sees |
+|-------|-------|--------------------|
+| Loading | First load, Preview page, project search | A progress indicator with the text "Loading portfolio…" |
+| Saving | Every save, delete, move, import or reset | The button shows "Saving…" and is disabled |
+| Empty | No portfolio; empty lists; no search results | Start options on Home; "No … yet" messages; "No projects match your search" |
+| Success | Import, export, reset, delete | A short green message that closes by itself |
+| Validation (400) | Forms and import | Messages under the fields, or a list of problems for an import |
+| Conflict (409) | Duplicate skill | The message under the skill name field |
+| Not found (404) | An entry that no longer exists | An alert "This entry no longer exists"; the list is reloaded |
+| Server error (500) / no connection | Any request | A clear message with a Retry button; the data already on screen stays |
+
+### Accessibility additions
+- Move buttons have labels such as "Move Weather Dashboard up"; the first
+  "Move up" and the last "Move down" are disabled.
+- After a move, the focus stays on the moved entry's button, so keyboard
+  users can move it again.
+- Loading and saving messages use `role="status"`; error messages use
+  Material UI `Alert`, so screen readers announce them.
+- The search field, the filter and the sort menu have visible labels; the
+  pagination buttons have accessible names ("Go to page 2").

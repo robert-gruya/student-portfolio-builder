@@ -683,3 +683,194 @@ list, so the Projects tab has two modes:
    file is rejected before any data is changed.
 8. After closing the browser or restarting the server, the portfolio is still
    there, because it is stored in PostgreSQL.
+
+   ## F2. Relational model
+
+### Overview
+The database has one profile and five tables that belong to it. Every child
+table has a foreign key `profile_id` to `profiles.id` with
+`ON DELETE CASCADE`, so deleting the profile (for example during a reset or
+an import) removes all its data in one step.
+
+```mermaid
+erDiagram
+  profiles ||--|| theme_preferences : "has one"
+  profiles ||--o{ skills : "has many"
+  profiles ||--o{ education_entries : "has many"
+  profiles ||--o{ portfolio_projects : "has many"
+  profiles ||--o{ portfolio_links : "has many"
+
+  profiles {
+    int id PK
+    varchar full_name
+    varchar headline
+    varchar bio
+    varchar email
+    varchar location
+    varchar photo_url
+    timestamp created_at
+    timestamp updated_at
+  }
+  theme_preferences {
+    int id PK
+    int profile_id FK "unique"
+    enum palette
+    enum font
+    timestamp created_at
+    timestamp updated_at
+  }
+  skills {
+    int id PK
+    int profile_id FK
+    varchar name
+    enum level
+    int position
+    timestamp created_at
+    timestamp updated_at
+  }
+  education_entries {
+    int id PK
+    int profile_id FK
+    varchar institution
+    varchar field
+    int start_year
+    int end_year "nullable"
+    varchar description
+    int position
+    timestamp created_at
+    timestamp updated_at
+  }
+  portfolio_projects {
+    int id PK
+    int profile_id FK
+    varchar title
+    varchar description
+    text_array technologies
+    varchar live_url
+    varchar repo_url
+    int position
+    timestamp created_at
+    timestamp updated_at
+  }
+  portfolio_links {
+    int id PK
+    int profile_id FK
+    varchar label
+    varchar url
+    int position
+    timestamp created_at
+    timestamp updated_at
+  }
+```
+
+### Tables and fields
+
+**profiles** — the student's details (one row in this single-user app)
+
+| Column | Type | Rules |
+|--------|------|-------|
+| id | integer | primary key, generated automatically |
+| full_name | varchar(60) | not null; the API requires 2–60 characters |
+| headline | varchar(80) | not null, default empty |
+| bio | varchar(500) | not null, default empty |
+| email | varchar(255) | not null, default empty; valid email if filled |
+| location | varchar(100) | not null, default empty |
+| photo_url | varchar(500) | not null, default empty; http/https URL if filled |
+| created_at, updated_at | timestamp | set automatically |
+
+**theme_preferences** — colour and font (one row per profile)
+
+| Column | Type | Rules |
+|--------|------|-------|
+| id | integer | primary key |
+| profile_id | integer | foreign key to profiles, **unique** (one-to-one), cascade on delete |
+| palette | enum `Palette` | `indigo`, `teal`, `crimson`, `purple`; default `indigo` |
+| font | enum `FontStyle` | `sans`, `serif`, `rounded`; default `sans` |
+| created_at, updated_at | timestamp | set automatically |
+
+**skills**
+
+| Column | Type | Rules |
+|--------|------|-------|
+| id | integer | primary key |
+| profile_id | integer | foreign key to profiles, cascade on delete |
+| name | varchar(30) | not null; **unique per profile** |
+| level | enum `SkillLevel` | `Beginner`, `Intermediate`, `Advanced` |
+| position | integer | not null, display order starting at 0 |
+| created_at, updated_at | timestamp | set automatically |
+
+**education_entries**
+
+| Column | Type | Rules |
+|--------|------|-------|
+| id | integer | primary key |
+| profile_id | integer | foreign key to profiles, cascade on delete |
+| institution | varchar(100) | not null |
+| field | varchar(100) | not null |
+| start_year | integer | not null; **check:** between 1990 and 2100 |
+| end_year | integer | nullable (null = still studying); **check:** null or ≥ start_year |
+| description | varchar(300) | not null, default empty |
+| position | integer | not null, display order |
+| created_at, updated_at | timestamp | set automatically |
+
+**portfolio_projects**
+
+| Column | Type | Rules |
+|--------|------|-------|
+| id | integer | primary key |
+| profile_id | integer | foreign key to profiles, cascade on delete |
+| title | varchar(60) | not null |
+| description | varchar(300) | not null |
+| technologies | text[] | list of short texts, default empty list; the API allows at most 10 |
+| live_url | varchar(500) | not null, default empty; http/https URL if filled |
+| repo_url | varchar(500) | not null, default empty; http/https URL if filled |
+| position | integer | not null, display order |
+| created_at, updated_at | timestamp | set automatically |
+
+**portfolio_links**
+
+| Column | Type | Rules |
+|--------|------|-------|
+| id | integer | primary key |
+| profile_id | integer | foreign key to profiles, cascade on delete |
+| label | varchar(30) | not null |
+| url | varchar(500) | not null; http/https URL |
+| position | integer | not null, display order |
+| created_at, updated_at | timestamp | set automatically |
+
+### Indexes
+- `(profile_id, position)` on skills, education_entries, portfolio_projects
+  and portfolio_links — every list is read in display order.
+- `(profile_id, created_at)` and `(profile_id, title)` on
+  portfolio_projects — used by the "newest" and "title" sorting options.
+- The unique constraints on `theme_preferences.profile_id` and
+  `skills (profile_id, name)` also create indexes.
+
+### Constraints and where they are checked
+- **Primary and foreign keys** protect the relationships; a child row cannot
+  point to a profile that does not exist.
+- **Unique skill name per profile** — a duplicate returns **409 Conflict**.
+  The server also checks names without case differences ("react" and
+  "React") before saving, and returns 409 as well.
+- **Enums** for palette, font and skill level — the database accepts only
+  the listed values.
+- **Check constraints** for education years. Prisma cannot write check
+  constraints in the schema, so they are added to the SQL of the migration
+  by hand, after reviewing the generated SQL.
+- **Lengths** (varchar limits) match the validation rules from Part 1,
+  section 5.
+
+### Naming
+Tables and columns use `snake_case` in SQL (`full_name`, `profile_id`). The
+Prisma models, the API and the React code use `camelCase` (`fullName`,
+`profileId`), the same names as in Part 1. Prisma connects them with `@map`
+and `@@map`.
+
+### Display order
+`position` starts at 0 in every list. A new entry gets the next position at
+the end of its list. When the user moves an entry up or down, the client
+sends the complete new order of that list, and the server rewrites all
+positions in **one transaction**. There is no unique constraint on
+`position`, because during the transaction two rows can briefly have the same
+position; the index on `(profile_id, position)` keeps sorting fast, and the
+transaction keeps the whole order consistent.

@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "profile": {
+    "fullName": "Ana Popescu",
+    "headline": "Computer Science student",
+    "bio": "Third-year student who enjoys building clear and accessible web interfaces with React.",
+    "email": "ana.popescu@example.com",
+    "location": "Sibiu, Romania",
+    "photoUrl": ""
+  },
+  "skills": [
+    { "id": "sample-skill-1", "name": "React", "level": "Intermediate" },
+    { "id": "sample-skill-2", "name": "JavaScript", "level": "Intermediate" },
+    { "id": "sample-skill-3", "name": "HTML and CSS", "level": "Advanced" },
+    { "id": "sample-skill-4", "name": "Git", "level": "Intermediate" },
+    { "id": "sample-skill-5", "name": "Java", "level": "Beginner" }
+  ],
+  "education": [
+    {
+      "id": "sample-education-1",
+      "institution": "Lucian Blaga University of Sibiu",
+      "field": "Computer Science",
+      "startYear": 2024,
+      "endYear": null,
+      "description": "Web development, databases and software engineering."
+    },
+    {
+      "id": "sample-education-2",
+      "institution": "National College in Sibiu",
+      "field": "Mathematics and Computer Science",
+      "startYear": 2020,
+      "endYear": 2024,
+      "description": ""
+    }
+  ],
+  "projects": [
+    {
+      "id": "sample-project-1",
+      "title": "Weather Dashboard",
+      "description": "A responsive app that shows a five-day forecast for any city.",
+      "technologies": ["React", "Material UI"],
+      "liveUrl": "",
+      "repoUrl": "https://github.com/example/weather-dashboard"
+    },
+    {
+      "id": "sample-project-2",
+      "title": "Recipe Finder",
+      "description": "Search recipes by ingredient and save favourites in the browser.",
+      "technologies": ["JavaScript", "HTML", "CSS"],
+      "liveUrl": "https://example.com/recipes",
+      "repoUrl": ""
+    },
+    {
+      "id": "sample-project-3",
+      "title": "Parking Lot Manager",
+      "description": "A web application for managing parking spaces and users.",
+      "technologies": ["Java", "JSP"],
+      "liveUrl": "",
+      "repoUrl": "https://github.com/example/parking-lot"
+    }
+  ],
+  "links": [
+    { "id": "sample-link-1", "label": "GitHub", "url": "https://github.com/example" },
+    { "id": "sample-link-2", "label": "LinkedIn", "url": "https://www.linkedin.com/in/example" }
+  ],
+  "theme": {
+    "palette": "indigo",
+    "font": "sans"
+  }
+}

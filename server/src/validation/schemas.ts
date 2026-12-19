@@ -45,3 +45,64 @@ export const themeSchema = z.object({
 export const resetSchema = z.object({
   mode: z.enum(['sample', 'empty'], 'Mode must be "sample" or "empty"')
 });
+
+function year(label) {
+  return z
+    .number({
+      error: (issue) => (issue.input === undefined ? `${label} is required` : `${label} must be a number`)
+    })
+    .int(`${label} must be a whole number`);
+}
+
+export const skillSchema = z.object({
+  name: requiredText('Skill name', 30),
+  level: z.enum(['Beginner', 'Intermediate', 'Advanced'], 'Choose a level')
+});
+
+export const educationSchema = z
+  .object({
+    institution: requiredText('Institution', 100),
+    field: requiredText('Field of study', 100),
+    startYear: year('Start year')
+      .min(1990, 'Start year must be 1990 or later')
+      .refine((value) => value <= new Date().getFullYear() + 1, 'Start year cannot be later than next year'),
+    endYear: year('End year').min(1990, 'Enter a valid year').nullable().default(null),
+    description: text('Description', 300).default('')
+  })
+  .refine((entry) => entry.endYear === null || entry.endYear >= entry.startYear, {
+    message: 'End year must be the same as or after the start year',
+    path: ['endYear']
+  });
+
+export const projectSchema = z.object({
+  title: requiredText('Title', 60),
+  description: requiredText('Description', 300),
+  technologies: z
+    .array(requiredText('Technology', 30), 'Technologies must be a list')
+    .max(10, 'Use at most 10 technologies')
+    .default([]),
+  liveUrl: optionalUrl('Live link'),
+  repoUrl: optionalUrl('Code link')
+});
+
+export const linkSchema = z.object({
+  label: requiredText('Label', 30),
+  url: requiredText('URL', 500).refine((value) => URL_PATTERN.test(value), URL_MESSAGE)
+});
+
+export const orderSchema = z.object({
+  ids: z.array(z.number().int().positive(), 'ids must be a list of entry ids')
+});
+
+export const projectQuerySchema = z.object({
+  search: text('Search', 100).default(''),
+  technology: text('Technology', 30).default(''),
+  sort: z.enum(['position', 'title', 'newest'], 'Sort must be position, title or newest').default('position'),
+  page: z.coerce.number('Page must be a number').int('Page must be a whole number').min(1, 'Page must be at least 1').default(1),
+  pageSize: z.coerce
+    .number('Page size must be a number')
+    .int('Page size must be a whole number')
+    .min(1, 'Page size must be at least 1')
+    .max(50, 'Page size must be at most 50')
+    .default(10)
+});

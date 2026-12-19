@@ -3,17 +3,25 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "scripts": {
+    "scripts": {
     "dev": "tsx watch --env-file=.env src/server.ts",
-    "start": "tsx --env-file=.env src/server.ts"
+    "start": "tsx --env-file=.env src/server.ts",
+    "db:migrate": "prisma migrate deploy && prisma generate",
+    "db:seed": "prisma db seed",
+    "db:studio": "prisma studio"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "prisma": "^7.10.1",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2"
   },
   "dependencies": {
-    "express": "^5.3.0"
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
   }
 }

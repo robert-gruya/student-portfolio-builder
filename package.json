@@ -8,7 +8,9 @@
   "scripts": {
     "dev": "concurrently --names api,client --prefix-colors blue,green \"npm run dev -w server\" \"npm run dev -w client\"",
     "build": "npm run build -w client",
-    "lint": "npm run lint -w client"
+    "lint": "npm run lint -w client",
+    "db:migrate": "npm run db:migrate -w server",
+    "db:seed": "npm run db:seed -w server"
   },
   "devDependencies": {
     "concurrently": "^10.1.0"

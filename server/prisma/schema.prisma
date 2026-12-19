@@ -1,0 +1,124 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Palette {
+  indigo
+  teal
+  crimson
+  purple
+}
+
+enum FontStyle {
+  sans
+  serif
+  rounded
+}
+
+enum SkillLevel {
+  Beginner
+  Intermediate
+  Advanced
+}
+
+model Profile {
+  id        Int      @id @default(autoincrement())
+  fullName  String   @default("") @map("full_name") @db.VarChar(60)
+  headline  String   @default("") @db.VarChar(80)
+  bio       String   @default("") @db.VarChar(500)
+  email     String   @default("") @db.VarChar(255)
+  location  String   @default("") @db.VarChar(100)
+  photoUrl  String   @default("") @map("photo_url") @db.VarChar(500)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  theme     ThemePreference?
+  skills    Skill[]
+  education EducationEntry[]
+  projects  PortfolioProject[]
+  links     PortfolioLink[]
+
+  @@map("profiles")
+}
+
+model ThemePreference {
+  id        Int       @id @default(autoincrement())
+  profileId Int       @unique @map("profile_id")
+  profile   Profile   @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  palette   Palette   @default(indigo)
+  font      FontStyle @default(sans)
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  @@map("theme_preferences")
+}
+
+model Skill {
+  id        Int        @id @default(autoincrement())
+  profileId Int        @map("profile_id")
+  profile   Profile    @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  name      String     @db.VarChar(30)
+  level     SkillLevel
+  position  Int
+  createdAt DateTime   @default(now()) @map("created_at")
+  updatedAt DateTime   @updatedAt @map("updated_at")
+
+  @@unique([profileId, name])
+  @@index([profileId, position])
+  @@map("skills")
+}
+
+model EducationEntry {
+  id          Int      @id @default(autoincrement())
+  profileId   Int      @map("profile_id")
+  profile     Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  institution String   @db.VarChar(100)
+  field       String   @db.VarChar(100)
+  startYear   Int      @map("start_year")
+  endYear     Int?     @map("end_year")
+  description String   @default("") @db.VarChar(300)
+  position    Int
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([profileId, position])
+  @@map("education_entries")
+}
+
+model PortfolioProject {
+  id           Int      @id @default(autoincrement())
+  profileId    Int      @map("profile_id")
+  profile      Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  title        String   @db.VarChar(60)
+  description  String   @db.VarChar(300)
+  technologies String[] @default([])
+  liveUrl      String   @default("") @map("live_url") @db.VarChar(500)
+  repoUrl      String   @default("") @map("repo_url") @db.VarChar(500)
+  position     Int
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@index([profileId, position])
+  @@index([profileId, createdAt])
+  @@index([profileId, title])
+  @@map("portfolio_projects")
+}
+
+model PortfolioLink {
+  id        Int      @id @default(autoincrement())
+  profileId Int      @map("profile_id")
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  label     String   @db.VarChar(30)
+  url       String   @db.VarChar(500)
+  position  Int
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([profileId, position])
+  @@map("portfolio_links")
+}

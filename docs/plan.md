@@ -1326,3 +1326,11 @@ comparison between Part 2 of this plan and the final application.
 
 Decisions that differ from Part 2 of the plan will be recorded here with the
 date and the reason.
+
+- **19 Dec 2026:** The seed script calls the same `resetPortfolio('sample')`
+  service as the reset endpoint, so both always create the same sample data.
+- **19 Dec 2026:** Added `server/requests.http` (REST Client extension for
+  VS Code) with example requests for every endpoint, used for manual API
+  checks during development.
+- **19 Dec 2026:** Added `server/tsconfig.json` so the editor understands
+  Node.js types; the code is still run by tsx without type checking.

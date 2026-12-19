@@ -1,0 +1,69 @@
+@api = http://localhost:3000/api
+
+### Health check (also checks the database)
+GET {{api}}/health
+
+### Whole portfolio (aggregate endpoint)
+GET {{api}}/portfolio
+
+### Update the profile (valid)
+PUT {{api}}/portfolio/profile
+Content-Type: application/json
+
+{
+  "fullName": "Ana Popescu",
+  "headline": "Computer Science student",
+  "bio": "Third-year student who enjoys building accessible web interfaces.",
+  "email": "ana.popescu@example.com",
+  "location": "Sibiu, Romania",
+  "photoUrl": ""
+}
+
+### Update the profile (invalid -> 400 with details)
+PUT {{api}}/portfolio/profile
+Content-Type: application/json
+
+{
+  "fullName": "A",
+  "email": "not-an-email",
+  "photoUrl": "github.com/ana"
+}
+
+### Update the theme (valid)
+PUT {{api}}/portfolio/theme
+Content-Type: application/json
+
+{ "palette": "teal", "font": "serif" }
+
+### Update the theme (invalid palette -> 400)
+PUT {{api}}/portfolio/theme
+Content-Type: application/json
+
+{ "palette": "pink", "font": "serif" }
+
+### Body that is not valid JSON -> 400
+PUT {{api}}/portfolio/theme
+Content-Type: application/json
+
+{ "palette": "teal",
+
+### Reset to an empty portfolio
+POST {{api}}/portfolio/reset
+Content-Type: application/json
+
+{ "mode": "empty" }
+
+### Reset to the sample portfolio
+POST {{api}}/portfolio/reset
+Content-Type: application/json
+
+{ "mode": "sample" }
+
+### Reset with an invalid mode -> 400
+POST {{api}}/portfolio/reset
+Content-Type: application/json
+
+{ "mode": "everything" }
+
+### Unknown API route -> 404
+GET {{api}}/nothing-here

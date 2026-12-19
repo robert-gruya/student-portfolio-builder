@@ -1334,3 +1334,13 @@ date and the reason.
   checks during development.
 - **19 Dec 2026:** Added `server/tsconfig.json` so the editor understands
   Node.js types; the code is still run by tsx without type checking.
+- **19 Dec 2026:** A PATCH request is validated by merging the sent fields
+  with the existing entry and checking the complete result with the same
+  schema as POST. This way rules that compare two fields (end year and start
+  year) are also checked when only one of them changes.
+- **19 Dec 2026:** The four list sections share one generic service. A small
+  configuration (`sectionConfig.ts`) gives each section its Prisma model,
+  validation schema and selected fields.
+- **19 Dec 2026:** The `technology` filter matches a technology exactly as it
+  is written in the project (for example "React"), because PostgreSQL arrays
+  are compared exactly. The `search` text ignores letter case.

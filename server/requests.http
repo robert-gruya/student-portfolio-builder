@@ -67,3 +67,109 @@ Content-Type: application/json
 
 ### Unknown API route -> 404
 GET {{api}}/nothing-here
+
+### ===== Sections =====
+
+### Reset to the sample portfolio first, so the results below are predictable
+POST {{api}}/portfolio/reset
+Content-Type: application/json
+
+{ "mode": "sample" }
+
+### List skills (in display order)
+# @name skillList
+GET {{api}}/portfolio/skills
+
+### Create a skill -> 201
+# @name newSkill
+POST {{api}}/portfolio/skills
+Content-Type: application/json
+
+{ "name": "Python", "level": "Beginner" }
+
+### Read the new skill -> 200
+GET {{api}}/portfolio/skills/{{newSkill.response.body.$.data.id}}
+
+### Update only the level (PATCH) -> 200
+PATCH {{api}}/portfolio/skills/{{newSkill.response.body.$.data.id}}
+Content-Type: application/json
+
+{ "level": "Intermediate" }
+
+### Duplicate skill with different letter case -> 409
+POST {{api}}/portfolio/skills
+Content-Type: application/json
+
+{ "name": "react", "level": "Advanced" }
+
+### Skill without a name -> 400
+POST {{api}}/portfolio/skills
+Content-Type: application/json
+
+{ "level": "Advanced" }
+
+### Delete the new skill -> 204
+DELETE {{api}}/portfolio/skills/{{newSkill.response.body.$.data.id}}
+
+### Read the deleted skill -> 404
+GET {{api}}/portfolio/skills/{{newSkill.response.body.$.data.id}}
+
+### Reorder skills: reverse the first five -> 200
+# (run "List skills" above first)
+PUT {{api}}/portfolio/skills/order
+Content-Type: application/json
+
+{
+  "ids": [
+    {{skillList.response.body.$.data[4].id}},
+    {{skillList.response.body.$.data[3].id}},
+    {{skillList.response.body.$.data[2].id}},
+    {{skillList.response.body.$.data[1].id}},
+    {{skillList.response.body.$.data[0].id}}
+  ]
+}
+
+### Reorder with a missing id -> 400 (order unchanged)
+PUT {{api}}/portfolio/skills/order
+Content-Type: application/json
+
+{ "ids": [{{skillList.response.body.$.data[0].id}}] }
+
+### Education with end year before start year -> 400
+POST {{api}}/portfolio/education
+Content-Type: application/json
+
+{ "institution": "Test University", "field": "Test", "startYear": 2024, "endYear": 2020 }
+
+### Link without http(s) -> 400
+POST {{api}}/portfolio/links
+Content-Type: application/json
+
+{ "label": "Blog", "url": "myblog.com" }
+
+### Projects: default list (paginated)
+GET {{api}}/portfolio/projects
+
+### Projects: search in title or description
+GET {{api}}/portfolio/projects?search=weather
+
+### Projects: filter by technology
+GET {{api}}/portfolio/projects?technology=React
+
+### Projects: sort by title, page 2 with 2 per page
+GET {{api}}/portfolio/projects?sort=title&page=2&pageSize=2
+
+### Projects: invalid sort -> 400
+GET {{api}}/portfolio/projects?sort=random
+
+### Projects: invalid page -> 400
+GET {{api}}/portfolio/projects?page=0
+
+### Project that does not exist -> 404
+GET {{api}}/portfolio/projects/999999
+
+### Invalid id -> 400
+GET {{api}}/portfolio/projects/abc
+
+### Unknown section -> 400
+GET {{api}}/portfolio/hobbies

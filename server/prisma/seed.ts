@@ -1,11 +1,7 @@
-import { readFile } from 'node:fs/promises';
 import { prisma } from '../src/lib/prisma.js';
-import { replacePortfolio } from '../src/services/portfolioWriter.js';
+import { resetPortfolio } from '../src/services/portfolioService.js';
 
-const filePath = new URL('./sample-portfolio.json', import.meta.url);
-const samplePortfolio = JSON.parse(await readFile(filePath, 'utf8'));
-
-await replacePortfolio(samplePortfolio);
+await resetPortfolio('sample');
 console.log('Sample portfolio created');
 
 await prisma.$disconnect();

@@ -1,5 +1,8 @@
 import express from 'express';
 import { prisma } from './lib/prisma.js';
+import { portfolioRouter } from './routes/portfolioRoutes.js';
+import { notFound } from './middleware/notFound.js';
+import { errorHandler } from './middleware/errorHandler.js';
 
 export const app = express();
 
@@ -11,6 +14,7 @@ app.get('/api/health', async (req, res) => {
   res.json({ data: { status: 'ok' } });
 });
 
-app.use((req, res) => {
-  res.status(404).json({ message: 'Route not found' });
-});
+app.use('/api/portfolio', portfolioRouter);
+
+app.use(notFound);
+app.use(errorHandler);

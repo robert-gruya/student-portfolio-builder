@@ -1329,18 +1329,33 @@ date and the reason.
 
 - **19 Dec 2026:** The seed script calls the same `resetPortfolio('sample')`
   service as the reset endpoint, so both always create the same sample data.
+
 - **19 Dec 2026:** Added `server/requests.http` (REST Client extension for
   VS Code) with example requests for every endpoint, used for manual API
   checks during development.
+
 - **19 Dec 2026:** Added `server/tsconfig.json` so the editor understands
   Node.js types; the code is still run by tsx without type checking.
+
 - **19 Dec 2026:** A PATCH request is validated by merging the sent fields
   with the existing entry and checking the complete result with the same
   schema as POST. This way rules that compare two fields (end year and start
   year) are also checked when only one of them changes.
+
 - **19 Dec 2026:** The four list sections share one generic service. A small
   configuration (`sectionConfig.ts`) gives each section its Prisma model,
   validation schema and selected fields.
+
 - **19 Dec 2026:** The `technology` filter matches a technology exactly as it
   is written in the project (for example "React"), because PostgreSQL arrays
   are compared exactly. The `search` text ignores letter case.
+
+  - **20 Dec 2026:** An imported file may have an empty full name, so a
+  portfolio exported right after "Start blank" can be imported again. A
+  filled name must still have 2–60 characters.
+
+- **20 Dec 2026:** The import reuses the same Zod schemas as the forms for
+  every entry, and also rejects skill names that appear twice in the file.
+  Each list is limited to 100 entries.
+
+  

@@ -173,3 +173,59 @@ GET {{api}}/portfolio/projects/abc
 
 ### Unknown section -> 400
 GET {{api}}/portfolio/hobbies
+
+### ===== Import and export =====
+
+### Export the portfolio (download as a file)
+GET {{api}}/portfolio/export
+
+### Change the name, to check later that a failed import changes nothing
+PUT {{api}}/portfolio/profile
+Content-Type: application/json
+
+{ "fullName": "Before Import Test" }
+
+### Import with the wrong version -> 400
+POST {{api}}/portfolio/import
+Content-Type: application/json
+
+{ "version": 2, "profile": {}, "skills": [], "education": [], "projects": [], "links": [], "theme": { "palette": "indigo", "font": "sans" } }
+
+### Import with several problems -> 400 with details
+POST {{api}}/portfolio/import
+Content-Type: application/json
+
+{
+  "version": 1,
+  "profile": { "fullName": "Ana", "email": "not-an-email" },
+  "skills": [
+    { "name": "React", "level": "Expert" },
+    { "name": "Git", "level": "Beginner" },
+    { "name": "git", "level": "Advanced" }
+  ],
+  "education": [
+    { "institution": "Test University", "field": "Test", "startYear": 2024, "endYear": 2020 }
+  ],
+  "projects": [],
+  "links": [{ "label": "Blog", "url": "myblog.com" }],
+  "theme": { "palette": "pink", "font": "sans" }
+}
+
+### Import that is not an object -> 400
+POST {{api}}/portfolio/import
+Content-Type: application/json
+
+[1, 2, 3]
+
+### Check that the failed imports changed nothing -> name is still "Before Import Test"
+GET {{api}}/portfolio
+
+### Import the sample file -> 200
+POST {{api}}/portfolio/import
+Content-Type: application/json
+
+< ./prisma/sample-portfolio.json
+
+### Check the imported portfolio -> name is "Ana Popescu" again
+GET {{api}}/portfolio
+

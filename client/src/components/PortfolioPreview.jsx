@@ -33,7 +33,7 @@ export function PortfolioPreview({ portfolio, embedded = false }) {
           {profile.fullName || 'Your name'}
         </Typography>
         {profile.headline && (
-          <Typography variant="subtitle1" color="primary">
+          <Typography variant="subtitle1" component="p" color="primary">
             {profile.headline}
           </Typography>
         )}

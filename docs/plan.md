@@ -1318,9 +1318,64 @@ The checks from Part 1 (section 9) are repeated with the full stack, plus:
 
 ## F9. Completion evidence
 
-To be completed at the end: desktop and mobile screenshots, the output of
-the test run, a screenshot of the tables in Prisma Studio, and a short
-comparison between Part 2 of this plan and the final application.
+### Screenshots (full-stack version)
+
+![Home page](screenshots/full-stack/home-desktop.png)
+![Editor with unsaved profile changes](screenshots/full-stack/editor-profile-unsaved.png)
+![Projects tab in search mode](screenshots/full-stack/editor-projects-search.png)
+![Editor on mobile](screenshots/full-stack/editor-mobile.png)
+![Portfolio preview](screenshots/full-stack/preview-desktop.png)
+![Portfolio preview on mobile](screenshots/full-stack/preview-mobile.png)
+![Import with a list of problems](screenshots/full-stack/data-import-error.png)
+![Lighthouse accessibility score for the editor](screenshots/full-stack/lighthouse-editor.png)
+![Database tables and relations in Prisma Studio](screenshots/full-stack/database-diagram.png)
+![Automated API tests](screenshots/full-stack/tests.png)
+
+### Test results
+
+**Automated tests (T1–T8):** all API tests pass with `npm test` (see the
+screenshot above). They cover the project CRUD journey, 400, 404 and 409
+responses, search and pagination, the reorder transaction and import and
+export.
+
+**Manual end-to-end checks:**
+
+| # | Check | Result |
+|---|-------|--------|
+| M1 | Restart the server and the browser; the portfolio is still there | ✅ |
+| M2 | Stop the database; the app shows an error with Retry and recovers | ✅ |
+| M3 | Delete an entry in a second tab, then edit it in the first | ✅ |
+| M4 | Projects search, filter, sort and pagination | ✅ |
+| M5 | Move entries up and down, then reload | ✅ |
+| M6 | Profile Discard and Save | ✅ |
+| M7 | Fresh clone following the README | ✅ |
+
+The keyboard, screen size and Lighthouse checks from Part 1 were repeated on
+the full-stack version.
+
+### Comparison between Part 2 of the plan and the final result
+
+| Area | Plan | Final result |
+|------|------|--------------|
+| Routes and main journey | Same as Part 1 | Kept |
+| Database | Six tables with keys, constraints, indexes, timestamps and check constraints | Implemented as planned (section F2) |
+| API | Endpoints from section F3 | All implemented, plus `GET /api/health` |
+| Validation | Browser, path, query, body, business rules and database | Implemented with Zod and the database constraints |
+| Transactions | Reorder, import, reset, create | Implemented |
+| Reordering | Move up / move down buttons | Implemented for all four lists, with focus kept on the moved entry |
+| Projects search | Search, filter, sort, pagination | Implemented in the API and in the editor |
+| Interface states | Loading, empty, success, validation, conflict, not found, server error | Implemented |
+| Tests | T1–T8 automated, M1–M7 manual | All passed |
+| Optional features | Dark mode | Not implemented; the required journey was finished first |
+
+The main differences from the plan are recorded in section F10 with their
+reasons.
+
+### Development days
+- 18 Dec 2026: full-stack plan (Part 2)
+- 19 Dec 2026: stages 1–4 (restructuring, database, API core, list sections)
+- 20 Dec 2026: stages 5–9 (import and export, tests, client integration)
+- 20 Dec 2026: stage 10 (review, README, evidence)
 
 ## F10. Changes during development
 
@@ -1410,7 +1465,12 @@ date and the reason.
   the server after the confirmation. An invalid file is rejected before any
   write, and the problems are listed with their place in the file. (In Part 1
   the whole check happened in the browser before the confirmation.)
-  
+
 - **20 Dec 2026:** Removed `client/src/data` and `client/src/services`: the
   sample data now comes from the server and the request functions are in
   `client/src/api`.
+
+  - **20 Dec 2026:** Lighthouse showed that the profile headline in the preview
+  was rendered as an `<h6>` (the default element of the Material UI
+  `subtitle1` variant), which broke the heading order. It is now a paragraph
+  (`component="p"`) with the same look.

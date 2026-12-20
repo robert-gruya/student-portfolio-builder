@@ -1,14 +1,25 @@
 import { useState } from 'react'
-import { Box, Button, Chip, MenuItem, Stack, TextField, Typography } from '@mui/material'
-import { Add } from '@mui/icons-material'
+import {
+  Alert, Box, Button, IconButton, List, ListItem, ListItemText, MenuItem, Stack, TextField, Typography
+} from '@mui/material'
+import { Add, Delete } from '@mui/icons-material'
+import { usePortfolio } from '../hooks/usePortfolio'
+import { useReorder } from '../hooks/useReorder'
 import { SKILL_LEVELS, validateSkill } from '../utils/validation'
+import { toFieldErrors } from '../utils/serverErrors'
+import { MoveButtons } from './MoveButtons'
 
-export function SkillsEditor({ skills, onAdd, onRemove }) {
+export function SkillsEditor({ skills }) {
+  const { createEntry, deleteEntry, refresh } = usePortfolio()
+  const { moveEntry, isMoving, moveError, clearMoveError } = useReorder('skills', skills)
   const [name, setName] = useState('')
   const [level, setLevel] = useState('Intermediate')
   const [error, setError] = useState('')
+  const [isAdding, setIsAdding] = useState(false)
+  const [deletingId, setDeletingId] = useState(null)
+  const [notice, setNotice] = useState('')
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
     const errors = validateSkill({ name, level }, skills)
 
@@ -17,10 +28,39 @@ export function SkillsEditor({ skills, onAdd, onRemove }) {
       return
     }
 
-    onAdd({ id: crypto.randomUUID(), name: name.trim(), level })
-    setName('')
+    setIsAdding(true)
     setError('')
+
+    try {
+      await createEntry('skills', { name: name.trim(), level })
+      setName('')
+    } catch (requestError) {
+      const fieldErrors = toFieldErrors(requestError.details)
+      setError(fieldErrors.name ?? requestError.message)
+    } finally {
+      setIsAdding(false)
+    }
   }
+
+  async function handleDelete(skill) {
+    setDeletingId(skill.id)
+    setNotice('')
+
+    try {
+      await deleteEntry('skills', skill.id)
+    } catch (requestError) {
+      if (requestError.status === 404) {
+        setNotice('This skill no longer exists. The list was reloaded.')
+        refresh()
+      } else {
+        setNotice(requestError.message)
+      }
+    } finally {
+      setDeletingId(null)
+    }
+  }
+
+  const errorMessage = notice || moveError
 
   return (
     <>
@@ -48,27 +88,67 @@ export function SkillsEditor({ skills, onAdd, onRemove }) {
               </MenuItem>
             ))}
           </TextField>
-          <Button type="submit" variant="contained" startIcon={<Add />} sx={{ height: 56, flexShrink: 0 }}>
-            Add skill
+          <Button
+            type="submit"
+            variant="contained"
+            startIcon={<Add />}
+            disabled={isAdding}
+            sx={{ height: 56, flexShrink: 0 }}
+          >
+            {isAdding ? 'Adding…' : 'Add skill'}
           </Button>
         </Stack>
       </Box>
+
+      {errorMessage && (
+        <Alert
+          severity="error"
+          sx={{ mt: 2 }}
+          onClose={() => {
+            setNotice('')
+            clearMoveError()
+          }}
+        >
+          {errorMessage}
+        </Alert>
+      )}
 
       {skills.length === 0 ? (
         <Typography color="text.secondary" sx={{ mt: 3 }}>
           No skills yet. Add your first skill above.
         </Typography>
       ) : (
-        <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', mt: 3 }}>
-          {skills.map((skill) => (
-            <Chip
+        <List disablePadding sx={{ mt: 2 }}>
+          {skills.map((skill, index) => (
+            <ListItem
               key={skill.id}
-              label={`${skill.name} · ${skill.level}`}
-              onDelete={() => onRemove(skill.id)}
-              aria-label={`${skill.name}, ${skill.level}. Press Delete to remove`}
-            />
+              divider
+              sx={{ pr: 17 }}
+              secondaryAction={
+                <Stack direction="row">
+                  <MoveButtons
+                    section="skills"
+                    id={skill.id}
+                    name={skill.name}
+                    index={index}
+                    count={skills.length}
+                    disabled={isMoving}
+                    onMove={moveEntry}
+                  />
+                  <IconButton
+                    aria-label={`Delete ${skill.name}`}
+                    onClick={() => handleDelete(skill)}
+                    disabled={deletingId === skill.id}
+                  >
+                    <Delete />
+                  </IconButton>
+                </Stack>
+              }
+            >
+              <ListItemText primary={skill.name} secondary={skill.level} />
+            </ListItem>
           ))}
-        </Stack>
+        </List>
       )}
     </>
   )

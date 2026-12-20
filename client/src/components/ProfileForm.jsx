@@ -1,9 +1,6 @@
 import { Stack, TextField } from '@mui/material'
-import { validateProfile } from '../utils/validation'
 
-export function ProfileForm({ profile, onChange }) {
-  const errors = validateProfile(profile)
-
+export function ProfileForm({ profile, errors, onChange }) {
   function handleChange(event) {
     onChange({ [event.target.name]: event.target.value })
   }
@@ -44,6 +41,8 @@ export function ProfileForm({ profile, onChange }) {
         label="Location"
         value={profile.location}
         onChange={handleChange}
+        error={Boolean(errors.location)}
+        helperText={errors.location}
         fullWidth
       />
       <TextField

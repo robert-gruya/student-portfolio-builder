@@ -1382,4 +1382,17 @@ date and the reason.
   "Cannot reach the server", because the Express API always answers with
   JSON and such responses come from the Vite proxy when the API is stopped.
 
+  - **20 Dec 2026:** The profile draft is kept in `EditorPage` and passed to
+  `ProfileEditor` and to the live preview, so the preview shows unsaved
+  changes while typing. The Profile tab label shows "(unsaved)" while there is
+  a draft. The Save button is disabled while the form has validation errors.
+
+- **20 Dec 2026:** Added `refresh()` to `PortfolioProvider`: it reloads the
+  portfolio without showing the loading screen, used when the server answers
+  404 for an entry that was deleted in another tab.
+
+- **20 Dec 2026:** Reordering is shared by all lists through the custom Hook
+  `useReorder`, which also moves the focus back to the moved entry's button.
   
+- **20 Dec 2026:** Unsaved profile changes are lost if the user leaves the
+  editor page; this is listed as a known limitation.

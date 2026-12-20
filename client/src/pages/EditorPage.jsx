@@ -1,13 +1,15 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import {
-  Grid, ListItemText, Paper, Tab, Tabs, ToggleButton, ToggleButtonGroup, Typography, useMediaQuery
+  Alert, Grid, ListItemText, Paper, Tab, Tabs, ToggleButton, ToggleButtonGroup, Typography, useMediaQuery
 } from '@mui/material'
 import { usePortfolio } from '../hooks/usePortfolio'
 import { EmptyState } from '../components/EmptyState'
+import { ErrorState } from '../components/ErrorState'
+import { LoadingState } from '../components/LoadingState'
 import { PortfolioPreview } from '../components/PortfolioPreview'
 import { TabPanel } from '../components/TabPanel'
-import { ProfileForm } from '../components/ProfileForm'
+import { ProfileEditor } from '../components/ProfileEditor'
 import { SkillsEditor } from '../components/SkillsEditor'
 import { EntrySectionEditor } from '../components/EntrySectionEditor'
 import { EducationForm } from '../components/EducationForm'
@@ -23,19 +25,46 @@ import {
 const TABS = ['Profile', 'Skills', 'Education', 'Projects', 'Links', 'Appearance']
 
 export function EditorPage() {
-  const { portfolio, dispatch, saveError } = usePortfolio()
+  const { portfolio, status, loadError, reload, saveTheme } = usePortfolio()
   const navigate = useNavigate()
   const [selectedTab, setSelectedTab] = useState(0)
   const [mobileView, setMobileView] = useState('edit')
+  const [profileDraft, setProfileDraft] = useState(null)
+  const [isSavingTheme, setIsSavingTheme] = useState(false)
+  const [themeError, setThemeError] = useState('')
   const isDesktop = useMediaQuery((theme) => theme.breakpoints.up('md'), { noSsr: true })
+
+  const heading = (
+    <>
+      <title>Editor | Student Portfolio Builder</title>
+      <Typography variant="h4" component="h1" gutterBottom>
+        Editor
+      </Typography>
+    </>
+  )
+
+  if (status === 'loading') {
+    return (
+      <>
+        {heading}
+        <LoadingState />
+      </>
+    )
+  }
+
+  if (status === 'error') {
+    return (
+      <>
+        {heading}
+        <ErrorState message={loadError} onRetry={reload} />
+      </>
+    )
+  }
 
   if (!portfolio) {
     return (
       <>
-        <title>Editor | Student Portfolio Builder</title>
-        <Typography variant="h4" component="h1" gutterBottom>
-          Editor
-        </Typography>
+        {heading}
         <EmptyState
           message="There is no portfolio yet. Start with sample data or with an empty portfolio."
           actionLabel="Go to the home page"
@@ -44,6 +73,21 @@ export function EditorPage() {
       </>
     )
   }
+
+  async function handleThemeChange(changes) {
+    setIsSavingTheme(true)
+    setThemeError('')
+
+    try {
+      await saveTheme({ ...portfolio.theme, ...changes })
+    } catch (error) {
+      setThemeError(error.message)
+    } finally {
+      setIsSavingTheme(false)
+    }
+  }
+
+  const previewPortfolio = profileDraft ? { ...portfolio, profile: profileDraft } : portfolio
 
   const editor = (
     <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
@@ -56,23 +100,21 @@ export function EditorPage() {
         sx={{ mb: 3, borderBottom: 1, borderColor: 'divider' }}
       >
         {TABS.map((label, index) => (
-          <Tab key={label} label={label} id={`editor-tab-${index}`} aria-controls={`editor-tabpanel-${index}`} />
+          <Tab
+            key={label}
+            label={label === 'Profile' && profileDraft ? 'Profile (unsaved)' : label}
+            id={`editor-tab-${index}`}
+            aria-controls={`editor-tabpanel-${index}`}
+          />
         ))}
       </Tabs>
 
       <TabPanel value={selectedTab} index={0}>
-        <ProfileForm
-          profile={portfolio.profile}
-          onChange={(changes) => dispatch({ type: 'UPDATE_PROFILE', payload: changes })}
-        />
+        <ProfileEditor savedProfile={portfolio.profile} draft={profileDraft} onDraftChange={setProfileDraft} />
       </TabPanel>
 
       <TabPanel value={selectedTab} index={1}>
-        <SkillsEditor
-          skills={portfolio.skills}
-          onAdd={(item) => dispatch({ type: 'ADD_ITEM', payload: { section: 'skills', item } })}
-          onRemove={(id) => dispatch({ type: 'REMOVE_ITEM', payload: { section: 'skills', id } })}
-        />
+        <SkillsEditor skills={portfolio.skills} />
       </TabPanel>
 
       <TabPanel value={selectedTab} index={2}>
@@ -131,37 +173,30 @@ export function EditorPage() {
       </TabPanel>
 
       <TabPanel value={selectedTab} index={5}>
-        <ThemePicker
-          theme={portfolio.theme}
-          onChange={(changes) => dispatch({ type: 'SET_THEME', payload: changes })}
-        />
+        <ThemePicker theme={portfolio.theme} onChange={handleThemeChange} disabled={isSavingTheme} />
+        {isSavingTheme && (
+          <Typography role="status" variant="body2" color="text.secondary" sx={{ mt: 2 }}>
+            Saving…
+          </Typography>
+        )}
+        {themeError && (
+          <Alert severity="error" sx={{ mt: 2 }}>
+            {themeError}
+          </Alert>
+        )}
       </TabPanel>
-
-      <Typography
-        variant="body2"
-        role="status"
-        color={saveError ? 'error' : 'text.secondary'}
-        sx={{ mt: 3 }}
-      >
-        {saveError
-          ? 'Changes could not be saved. Export a backup from the Import & Export page.'
-          : 'All changes saved'}
-      </Typography>
     </Paper>
   )
 
   const preview = (
     <Paper variant="outlined" component="section" aria-label="Live preview" sx={{ p: { xs: 2, sm: 3 } }}>
-      <PortfolioPreview portfolio={portfolio} embedded />
+      <PortfolioPreview portfolio={previewPortfolio} embedded />
     </Paper>
   )
 
   return (
     <>
-      <title>Editor | Student Portfolio Builder</title>
-      <Typography variant="h4" component="h1" gutterBottom>
-        Editor
-      </Typography>
+      {heading}
 
       {isDesktop ? (
         <Grid container spacing={3}>

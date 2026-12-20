@@ -1,7 +1,7 @@
 import { Box, FormControl, FormLabel, Stack, ToggleButton, ToggleButtonGroup } from '@mui/material'
 import { FONTS, PALETTES } from '../theme/themeOptions'
 
-export function ThemePicker({ theme, onChange }) {
+export function ThemePicker({ theme, onChange, disabled = false }) {
   return (
     <Stack spacing={4}>
       <FormControl>
@@ -10,6 +10,7 @@ export function ThemePicker({ theme, onChange }) {
         </FormLabel>
         <ToggleButtonGroup
           exclusive
+          disabled={disabled}
           value={theme.palette}
           onChange={(event, value) => value && onChange({ palette: value })}
           aria-labelledby="palette-label"
@@ -34,6 +35,7 @@ export function ThemePicker({ theme, onChange }) {
         </FormLabel>
         <ToggleButtonGroup
           exclusive
+          disabled={disabled}
           value={theme.font}
           onChange={(event, value) => value && onChange({ font: value })}
           aria-labelledby="font-label"

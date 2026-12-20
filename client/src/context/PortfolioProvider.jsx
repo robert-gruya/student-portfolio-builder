@@ -37,6 +37,15 @@ export function PortfolioProvider({ children }) {
     setReloadCount((count) => count + 1)
   }
 
+  async function refresh() {
+    try {
+      const data = await portfolioApi.fetchPortfolio()
+      dispatch({ type: 'LOAD_PORTFOLIO', payload: data })
+    } catch {
+      reload()
+    }
+  }
+
   async function saveProfile(values) {
     const profile = await portfolioApi.saveProfile(values)
     dispatch({ type: 'UPDATE_PROFILE', payload: profile })
@@ -91,6 +100,7 @@ export function PortfolioProvider({ children }) {
     status,
     loadError,
     reload,
+    refresh,
     saveProfile,
     saveTheme,
     resetPortfolio,

@@ -49,6 +49,16 @@ export function portfolioReducer(state, action) {
         theme: { ...state.theme, ...action.payload }
       }
 
+    case 'SET_SECTION': {
+      const { section, items } = action.payload
+      checkSection(section)
+      return {
+        ...state,
+        [section]: items
+      }
+    }
+
+    case 'LOAD_PORTFOLIO':
     case 'IMPORT_PORTFOLIO':
     case 'RESET_PORTFOLIO':
       return action.payload

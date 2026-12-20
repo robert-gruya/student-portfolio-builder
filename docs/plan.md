@@ -1369,4 +1369,17 @@ date and the reason.
   run one after another (`fileParallelism: false`) because they share one
   database.
 
+  - **20 Dec 2026:** `PortfolioProvider` uses the `useReducer` Hook again (as
+  planned in Part 1), because the state no longer has to be stored in
+  localStorage. The reducer is only called after the server has saved a
+  change, with the data returned by the server. Two actions were added:
+  `LOAD_PORTFOLIO` and `SET_SECTION` (used after reordering).
+
+- **20 Dec 2026:** `useLocalStorage` was removed, because the portfolio is now
+  loaded from and saved to the API.
+
+- **20 Dec 2026:** The request layer treats a 5xx response without JSON as
+  "Cannot reach the server", because the Express API always answers with
+  JSON and such responses come from the Vite proxy when the API is stopped.
+
   

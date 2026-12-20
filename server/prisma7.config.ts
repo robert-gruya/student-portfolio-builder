@@ -1,7 +1,9 @@
 import { loadEnvFile } from 'node:process';
 import { defineConfig, env } from 'prisma/config';
 
-loadEnvFile();
+if (!process.env.DATABASE_URL) {
+  loadEnvFile();
+}
 
 export default defineConfig({
   schema: 'prisma/schema.prisma',

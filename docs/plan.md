@@ -1358,4 +1358,15 @@ date and the reason.
   every entry, and also rejects skill names that appear twice in the file.
   Each list is limited to 100 entries.
 
+  - **20 Dec 2026:** The test database URL is stored as `TEST_DATABASE_URL` in
+  `server/.env` instead of a separate `.env.test` file. The Vitest
+  configuration uses it as `DATABASE_URL` during the tests and refuses to
+  start if it is missing or equal to the development URL, so the tests can
+  never empty the development database.
+
+- **20 Dec 2026:** Before the tests, a global setup applies the committed
+  migrations to the test database with `prisma migrate deploy`. Test files
+  run one after another (`fileParallelism: false`) because they share one
+  database.
+
   

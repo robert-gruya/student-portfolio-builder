@@ -1393,6 +1393,24 @@ date and the reason.
 
 - **20 Dec 2026:** Reordering is shared by all lists through the custom Hook
   `useReorder`, which also moves the focus back to the moved entry's button.
-  
+
 - **20 Dec 2026:** Unsaved profile changes are lost if the user leaves the
   editor page; this is listed as a known limitation.
+
+  - **20 Dec 2026:** The project search keeps the previous results on screen
+  while new results load, so open dialogs are not closed and the list does
+  not flicker while typing. Projects can still be edited and deleted from the
+  search results; the search runs again after every change.
+
+- **20 Dec 2026:** The technology filter offers only the technologies that
+  exist in the user's projects. The page size in the editor is 5 projects.
+
+- **20 Dec 2026:** On import, the browser checks the extension, size and JSON
+  syntax before the confirmation dialog; the complete structure is checked by
+  the server after the confirmation. An invalid file is rejected before any
+  write, and the problems are listed with their place in the file. (In Part 1
+  the whole check happened in the browser before the confirmation.)
+  
+- **20 Dec 2026:** Removed `client/src/data` and `client/src/services`: the
+  sample data now comes from the server and the request functions are in
+  `client/src/api`.

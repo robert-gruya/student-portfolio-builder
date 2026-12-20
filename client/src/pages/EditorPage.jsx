@@ -13,14 +13,14 @@ import { ProfileEditor } from '../components/ProfileEditor'
 import { SkillsEditor } from '../components/SkillsEditor'
 import { EntrySectionEditor } from '../components/EntrySectionEditor'
 import { EducationForm } from '../components/EducationForm'
-import { ProjectForm } from '../components/ProjectForm'
 import { LinkForm } from '../components/LinkForm'
 import { ThemePicker } from '../components/ThemePicker'
-import { validateEducation, validateLink, validateProject } from '../utils/validation'
+import { validateEducation, validateLink } from '../utils/validation'
 import {
-  EMPTY_EDUCATION_VALUES, EMPTY_LINK_VALUES, EMPTY_PROJECT_VALUES,
-  toEducationItem, toEducationValues, toLinkItem, toLinkValues, toProjectItem, toProjectValues
+  EMPTY_EDUCATION_VALUES, EMPTY_LINK_VALUES,
+  toEducationItem, toEducationValues, toLinkItem, toLinkValues
 } from '../utils/formValues'
+import { ProjectsEditor } from '../components/ProjectsEditor'
 
 const TABS = ['Profile', 'Skills', 'Education', 'Projects', 'Links', 'Appearance']
 
@@ -138,23 +138,7 @@ export function EditorPage() {
       </TabPanel>
 
       <TabPanel value={selectedTab} index={3}>
-        <EntrySectionEditor
-          section="projects"
-          items={portfolio.projects}
-          itemName="project"
-          emptyValues={EMPTY_PROJECT_VALUES}
-          toFormValues={toProjectValues}
-          toItem={toProjectItem}
-          validate={validateProject}
-          FormComponent={ProjectForm}
-          getItemName={(project) => project.title}
-          renderItem={(project) => (
-            <ListItemText
-              primary={project.title}
-              secondary={project.technologies.join(', ') || project.description}
-            />
-          )}
-        />
+        <ProjectsEditor projects={portfolio.projects} />
       </TabPanel>
 
       <TabPanel value={selectedTab} index={4}>

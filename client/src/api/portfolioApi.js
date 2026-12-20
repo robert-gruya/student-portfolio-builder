@@ -1,4 +1,4 @@
-import { apiRequest } from './apiClient'
+import { ApiError, apiRequest } from './apiClient'
 
 export async function fetchPortfolio(signal) {
   const result = await apiRequest('/portfolio', { signal })
@@ -47,4 +47,32 @@ export async function saveOrder(section, ids) {
 export async function searchProjects(params, signal) {
   const query = new URLSearchParams(params).toString()
   return apiRequest(`/portfolio/projects?${query}`, { signal })
+}
+
+export async function downloadExport() {
+  let response
+
+  try {
+    response = await fetch('/api/portfolio/export')
+  } catch {
+    throw new ApiError(0, 'Cannot reach the server. Check that it is running.')
+  }
+
+  if (!response.ok) {
+    const result = await response.json().catch(() => null)
+    throw new ApiError(response.status, result?.message ?? 'The export failed. Please try again.')
+  }
+
+  const blob = await response.blob()
+  const disposition = response.headers.get('Content-Disposition') ?? ''
+  const fileName = /filename="?([^"]+)"?/.exec(disposition)?.[1] ?? 'portfolio.json'
+
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = fileName
+  link.click()
+  URL.revokeObjectURL(url)
+
+  return fileName
 }

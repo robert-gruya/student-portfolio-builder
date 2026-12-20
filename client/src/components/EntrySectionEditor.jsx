@@ -18,10 +18,15 @@ export function EntrySectionEditor({
   validate,
   FormComponent,
   renderItem,
-  getItemName
+  getItemName,
+  visibleItems,
+  canMove = true,
+  onChanged,
+  emptyMessage
 }) {
   const { createEntry, updateEntry, deleteEntry, refresh } = usePortfolio()
   const { moveEntry, isMoving, moveError, clearMoveError } = useReorder(section, items)
+  const listItems = visibleItems ?? items
 
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editingId, setEditingId] = useState(null)
@@ -73,6 +78,7 @@ export function EntrySectionEditor({
       }
       setDialogOpen(false)
       setSuccessMessage('Changes saved')
+      onChanged?.()
       return {}
     } catch (error) {
       if (error.status === 404) {
@@ -97,6 +103,7 @@ export function EntrySectionEditor({
     try {
       await deleteEntry(section, itemToDelete.id)
       setSuccessMessage(`"${getItemName(itemToDelete)}" was deleted`)
+      onChanged?.()
       setItemToDelete(null)
     } catch (error) {
       if (error.status === 404) {
@@ -127,7 +134,7 @@ export function EntrySectionEditor({
         </Alert>
       )}
 
-      {items.length > 0 && (
+      {listItems.length > 0 && (
         <Stack direction="row" sx={{ justifyContent: 'flex-end', mb: 2 }}>
           <Button variant="contained" startIcon={<Add />} onClick={() => openDialog(null, emptyValues)}>
             Add {itemName}
@@ -137,14 +144,15 @@ export function EntrySectionEditor({
 
       <EntryList
         section={section}
-        items={items}
+        items={listItems}
+        canMove={canMove}
         renderItem={renderItem}
         getItemName={getItemName}
         onEdit={(item) => openDialog(item.id, toFormValues(item))}
         onDelete={setItemToDelete}
         onMove={moveEntry}
         isMoving={isMoving}
-        emptyMessage={`No ${itemName} entries yet.`}
+        emptyMessage={emptyMessage ?? `No ${itemName} entries yet.`}
         addLabel={`Add ${itemName}`}
         onAdd={() => openDialog(null, emptyValues)}
       />

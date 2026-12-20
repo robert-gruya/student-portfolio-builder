@@ -10,6 +10,8 @@ import {
   skillSelect,
   themeSelect
 } from './selects.js';
+import { parseWithSchema } from '../validation/validate.js';
+import { importSchema } from '../validation/schemas.js';
 
 const DEFAULT_THEME = { palette: 'indigo', font: 'sans' };
 
@@ -96,5 +98,39 @@ async function loadSamplePortfolio() {
 export async function resetPortfolio(mode) {
   const source = mode === 'sample' ? await loadSamplePortfolio() : EMPTY_PORTFOLIO;
   await replacePortfolio(source);
+  return getPortfolio();
+}
+
+function withoutDatabaseFields(entries) {
+  return entries.map(({ id: _id, position: _position, ...fields }) => fields);
+}
+
+export async function exportPortfolio() {
+  const portfolio = await getPortfolio();
+
+  return {
+    version: 1,
+    profile: portfolio.profile,
+    skills: withoutDatabaseFields(portfolio.skills),
+    education: withoutDatabaseFields(portfolio.education),
+    projects: withoutDatabaseFields(portfolio.projects),
+    links: withoutDatabaseFields(portfolio.links),
+    theme: portfolio.theme
+  };
+}
+
+export function exportFileName(fullName) {
+  const slug = fullName
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+
+  return `portfolio-${slug || 'student'}.json`;
+}
+
+export async function importPortfolio(body) {
+  const data = parseWithSchema(importSchema, body, 'The file is not a valid portfolio');
+  await replacePortfolio(data);
   return getPortfolio();
 }

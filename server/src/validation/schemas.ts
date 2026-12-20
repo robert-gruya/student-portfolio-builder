@@ -106,3 +106,34 @@ export const projectQuerySchema = z.object({
     .max(50, 'Page size must be at most 50')
     .default(10)
 });
+
+const importProfileSchema = profileSchema.extend({
+  fullName: text('Full name', 60)
+    .refine((value) => value === '' || value.length >= 2, 'Full name must have at least 2 characters')
+    .default('')
+});
+
+export const importSchema = z
+  .object({
+    version: z.literal(1, 'Only version 1 portfolio files can be imported'),
+    profile: importProfileSchema,
+    skills: z.array(skillSchema, 'Skills must be a list').max(100, 'Use at most 100 skills'),
+    education: z.array(educationSchema, 'Education must be a list').max(100, 'Use at most 100 education entries'),
+    projects: z.array(projectSchema, 'Projects must be a list').max(100, 'Use at most 100 projects'),
+    links: z.array(linkSchema, 'Links must be a list').max(100, 'Use at most 100 links'),
+    theme: themeSchema
+  })
+  .superRefine((data, context) => {
+    const seen = new Set();
+    data.skills.forEach((skill, index) => {
+      const key = skill.name.toLowerCase();
+      if (seen.has(key)) {
+        context.addIssue({
+          code: 'custom',
+          message: 'This skill appears more than once in the file',
+          path: ['skills', index, 'name']
+        });
+      }
+      seen.add(key);
+    });
+  });

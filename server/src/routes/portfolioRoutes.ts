@@ -27,3 +27,13 @@ portfolioRouter.post('/reset', async (req, res) => {
   const portfolio = await portfolioService.resetPortfolio(mode);
   res.status(201).json({ data: portfolio });
 });
+portfolioRouter.get('/export', async (req, res) => {
+  const data = await portfolioService.exportPortfolio();
+  res.attachment(portfolioService.exportFileName(data.profile.fullName));
+  res.type('application/json').send(JSON.stringify(data, null, 2));
+});
+
+portfolioRouter.post('/import', async (req, res) => {
+  const portfolio = await portfolioService.importPortfolio(req.body);
+  res.json({ data: portfolio });
+});

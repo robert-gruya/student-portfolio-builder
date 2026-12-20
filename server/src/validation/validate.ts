@@ -1,6 +1,6 @@
 import { HttpError } from '../errors.js';
 
-export function parseWithSchema(schema, value) {
+export function parseWithSchema(schema, value, message = 'Validation failed') {
   const result = schema.safeParse(value);
 
   if (!result.success) {
@@ -11,7 +11,7 @@ export function parseWithSchema(schema, value) {
         details[field] = issue.message;
       }
     }
-    throw new HttpError(400, 'Validation failed', details);
+    throw new HttpError(400, message, details);
   }
 
   return result.data;
